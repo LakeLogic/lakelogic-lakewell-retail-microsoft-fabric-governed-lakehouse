@@ -175,12 +175,12 @@ offer = [
     card("p2c0", F, "Sales On Offer", 24, 100, 300, 1, "Sold on promotion"),
     card("p2c1", F, "Offer Share", 340, 100, 300, 2, "Share of store sales"),
     card("p2c2", F, "Offer Matched Member Sales", 656, 100, 300, 3, "Promoted sales tied to a member"),
-    card("p2c3", F, "Offer Member Match Rate", 972, 100, 284, 4, "Promoted sales match rate"),
+    card("p2c3", F, "Offer Member Match Rate", 972, 100, 284, 4, "Promoted sales match rate (empty when nothing was on offer)"),
     visual("p2day", "columnChart", (24, 212, 620, 488, 5), {"Category": [c(D, "full_date")], "Y": [m(F, "Sales On Offer")]},
            "Promoted sales by day", order_by=(D, "full_date", 1), objects=colors((f"{F}.Sales On Offer", TEAL))),
     visual("p2cat", "clusteredBarChart", (660, 212, 596, 488, 6),
            {"Category": [c(F, "category")], "Y": [m(F, "Store Net Sales")]},
-           "Store sales by category (\"Skin Care\" is a planted master-data issue)",
+           "Store sales by category (the offer is on one Skincare product; \"Skin Care\" is a planted master-data issue)",
            objects=colors((f"{F}.Store Net Sales", TEAL))),
 ]
 
@@ -216,7 +216,10 @@ def section(name, display, visuals):
 
 report = {
     "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/1.0.0/schema.json",
-    "config": json.dumps({"version": "5.43", "themeCollection": {"baseTheme": {"name": "CY24SU10"}}}),
+    "config": json.dumps({"version": "5.43", "themeCollection": {"baseTheme": {"name": "CY24SU10"}},
+                          # Selecting a bar FILTERS the other visuals; highlighting faded every column to
+                          # nothing for a category without the offer, so it looked as if nothing reacted.
+                          "settings": {"defaultFilterActionIsDataFilter": True}}),
     "layoutOptimization": 0,
     "sections": [section("page00", "Member Trading", trading), section("page01", "Stores & Regions", stores),
                  section("page02", "Skincare Offer", offer), section("page03", "Finance Reconciliation", recon)],

@@ -36,19 +36,19 @@ table gold_fact_member_sales_daily
 		formatString: ฿#,0.00
 
 	/// Store net sales on products that were on a promotion that day.
-	measure 'Sales On Offer' = CALCULATE([Store Net Sales], gold_fact_member_sales_daily[on_offer] = TRUE())
+	measure 'Sales On Offer' = CALCULATE([Store Net Sales], gold_fact_member_sales_daily[on_offer] = TRUE()) + 0
 		formatString: ฿#,0
 
 	/// Share of store net sales made on promoted products.
-	measure 'Offer Share' = DIVIDE([Sales On Offer], [Store Net Sales])
+	measure 'Offer Share' = DIVIDE([Sales On Offer], [Store Net Sales], 0)
 		formatString: 0.0%
 
 	/// Promoted sales linked to a member: the part of the offer a member campaign could be measured on.
-	measure 'Offer Matched Member Sales' = CALCULATE([Matched Member Sales], gold_fact_member_sales_daily[on_offer] = TRUE())
+	measure 'Offer Matched Member Sales' = CALCULATE([Matched Member Sales], gold_fact_member_sales_daily[on_offer] = TRUE()) + 0
 		formatString: ฿#,0
 
 	/// Share of promoted sales linked to a member.
-	measure 'Offer Member Match Rate' = DIVIDE([Offer Matched Member Sales], [Sales On Offer])
+	measure 'Offer Member Match Rate' = IF([Sales On Offer] = 0, BLANK(), DIVIDE([Offer Matched Member Sales], [Sales On Offer]))
 		formatString: 0.0%
 
 	/// Average store net sales per trading day in the selection.
