@@ -137,3 +137,17 @@ external_logic:
 
 compliance:
   sensitivity: Internal
+
+downstream:
+  - type: semantic_model
+    name: sm_lakewell_retail_member_sales
+    platform: powerbi
+    description: Member sales model, DirectQuery on the Fabric Lakehouse SQL endpoint.
+    managed: true
+    columns_used: [full_date, day_abbrev, iso_weekday, iso_week, year_month, is_holiday, holiday_name]
+    consumers:
+      - type: report
+        name: rpt_lakewell_retail_member_trading
+        platform: powerbi
+        description: Member trading, stores and regions, skincare offer, Finance reconciliation.
+        managed: true

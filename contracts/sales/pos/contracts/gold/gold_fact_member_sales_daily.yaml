@@ -145,3 +145,17 @@ metadata:
 
 compliance:
   sensitivity: Internal
+
+downstream:
+  - type: semantic_model
+    name: sm_lakewell_retail_member_sales
+    platform: powerbi
+    description: Member sales model, DirectQuery on the Fabric Lakehouse SQL endpoint.
+    managed: true
+    columns_used: [sale_date, store_code, category, on_offer, promo_id, member_bucket, staff_sale, transactions, members, net_sales_ex_vat]
+    consumers:
+      - type: report
+        name: rpt_lakewell_retail_member_trading
+        platform: powerbi
+        description: Member trading, stores and regions, skincare offer, Finance reconciliation.
+        managed: true
