@@ -11,9 +11,11 @@ info:
 model:
   fields:
   - name: activity_date
+    description: 'The calendar day the activity happened on; one row per day.'
     type: date
     required: true
   - name: on_hand_units
+    description: 'Units in the store (shelf and stockroom) at the end of the day.'
     type: integer
     required: false
   - name: date_key

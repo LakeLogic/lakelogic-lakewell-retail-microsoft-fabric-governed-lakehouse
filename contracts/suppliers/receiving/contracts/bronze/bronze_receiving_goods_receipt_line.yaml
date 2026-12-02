@@ -11,18 +11,25 @@ info:
 model:
   fields:
   - name: receipt_id
+    description: 'The goods receipt number the store recorded.'
     type: string
   - name: po_id
+    description: 'The purchase order the goods were ordered on.'
     type: string
   - name: delivery_note_no
+    description: 'The supplier''s delivery note number, as printed on the note.'
     type: string
   - name: store_code
+    description: 'The store that received the goods.'
     type: string
   - name: sku
+    description: 'The product''s stock-keeping unit.'
     type: string
   - name: received_qty
+    description: 'Units the store counted in.'
     type: integer
   - name: received_date
+    description: 'The date the store received the goods.'
     type: date
 
 source:

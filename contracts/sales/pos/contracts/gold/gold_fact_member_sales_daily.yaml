@@ -82,6 +82,16 @@ quality:
     sql: member_bucket = 'matched_member' OR members = 0
     category: consistency
     description: Only matched sales are attributed to members.
+  - name: promo_id_set_when_on_offer
+    sql: (on_offer AND promo_id IS NOT NULL) OR (NOT on_offer AND promo_id IS NULL)
+    category: consistency
+    description: A line on offer names its promotion; a line not on offer names none.
+  dataset_rules:
+  - unique:
+      columns: [sale_date, store_code, category, on_offer, member_bucket, staff_sale]
+      name: one_row_per_grain
+      category: uniqueness
+      description: One row per sale date, store, category, offer flag, member bucket and staff flag.
 
 transformations:
 - phase: pre

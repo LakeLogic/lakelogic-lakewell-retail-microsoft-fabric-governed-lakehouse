@@ -45,6 +45,13 @@ slo:
         min_good_ratio: 0.9
 
 ownership:
+  # Named roles: who answers what the data means, and who keeps it correct.
+  business_owner:
+    name: Head of Retail Data Engineering
+    accountable_for: [business_semantics, blocking_questions, cost]
+  data_steward:
+    name: Reference Data Steward
+    accountable_for: [source_authority, pii_signoff]
   team: retail_data_engineering
   contacts:
   - name: Retail Data Engineering on-call
@@ -55,6 +62,15 @@ ownership:
   jira_project: ''
 
 compliance:
+  # Why the domain's data exists (standard: Purpose Required).
+  purpose: Shared reference data (calendar and codes) that every other domain joins to, kept so all reports agree on dates and codes.
+  # Medium risk, so the DPO reviews it (standard: Medium Risk DPO Recommended).
+  # LakeWell-Retail is fictional: the review below is part of the demo, not a real sign-off.
+  dpo_reviewed: true
+  dpo_review:
+    reviewed_by: LakeWell Data Protection Officer
+    reviewed_on: '2026-12-02'
+    outcome: Approved. Medium risk; personal data is classified, retained to policy and erasable.
   erasure:
     strategy: nullify
   frameworks:

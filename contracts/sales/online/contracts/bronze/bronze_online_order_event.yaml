@@ -20,6 +20,7 @@ model:
     type: string
     description: The current state of the order at the time of the event, reflecting where it stands in the fulfillment process.
   - name: event_ts
+    description: 'When the order event happened, as recorded by the online shop.'
     type: timestamp
 
 # Streamed: till and online events arrive as JSON Lines files, one per minute, the way a broker's storage

@@ -104,3 +104,7 @@ metadata:
 
 compliance:
   sensitivity: PII
+
+# Whose personal data a row holds, for erasure requests.
+retention:
+  subject_identifier: crm_member_id

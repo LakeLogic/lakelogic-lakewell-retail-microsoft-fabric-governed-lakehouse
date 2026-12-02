@@ -11,9 +11,11 @@ info:
 model:
   fields:
   - name: activity_date
+    description: 'The calendar day the activity happened on; one row per day.'
     type: date
     required: true
   - name: listed_price_baht
+    description: 'The listed selling price in Thai baht on that day.'
     type: float
     required: false
   - name: date_key
