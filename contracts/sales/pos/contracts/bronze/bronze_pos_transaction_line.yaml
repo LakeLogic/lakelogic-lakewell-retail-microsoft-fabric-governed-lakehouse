@@ -1,0 +1,48 @@
+version: 1.0.0
+
+info:
+  title: Bronze — Pos Transaction Line
+  target_layer: bronze
+  description: 'Pos Transaction Line as landed from the pos system: one row per source record, kept as it arrived before Silver types, de-duplicates and checks it.'
+  table_name: '{bronze_layer}_pos_transaction_line'
+  domain: sales
+  system: pos
+
+model:
+  fields:
+  - name: txn_id
+    type: string
+    description: Unique identifier for the point-of-sale transaction this line belongs to, used to group all items purchased in a single sale.
+  - name: line_no
+    type: integer
+    description: Sequential position of this item within the transaction, distinguishing multiple products bought in the same sale.
+  - name: pos_code
+    type: string
+    description: Code identifying the specific till or checkout terminal where the sale was recorded.
+  - name: qty
+    type: integer
+    description: Number of units of this product sold in the transaction line.
+  - name: unit_price
+    type: decimal
+    description: Selling price of a single unit of the product at the time of sale, before any discounts.
+  - name: discount
+    type: decimal
+
+# Streamed: till and online events arrive as JSON Lines files, one per minute, the way a broker's storage
+# sink lands them. Auto Loader reads each new file once; every run drains what is waiting (available_now).
+source:
+  type: stream
+  path: '{landing_root}/pos_transaction_line'
+  format: ndjson
+  options:
+    kind: files
+    trigger: available_now
+
+primary_key:
+- txn_id
+- line_no
+
+dataset: bronze_pos_transaction_line
+
+compliance:
+  sensitivity: Internal

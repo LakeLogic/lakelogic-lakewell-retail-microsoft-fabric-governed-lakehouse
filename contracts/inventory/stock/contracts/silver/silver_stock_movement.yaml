@@ -1,0 +1,110 @@
+version: 1.0.0
+
+info:
+  title: Silver — Stock Movement
+  target_layer: silver
+  description: Sourced from the stock system's inventory domain, this dataset holds
+    one record per inventory transaction, capturing every occasion stock moves into
+    or out of a store — whether through a sale, a return or a delivery receipt.
+    Each record ties a specific product to a location, a precise timestamp, and a
+    signed unit quantity that indicates the direction and size of the movement. A
+    derived calendar date is also carried to support day-level reporting and partitioned
+    querying.
+  table_name: '{silver_layer}_stock_movement'
+  system: stock
+  domain: inventory
+
+model:
+  fields:
+  - name: movement_id
+    type: string
+    required: true
+    description: Unique identifier for each stock movement event, used to track and
+      audit individual inventory transactions.
+  - name: store_code
+    type: string
+    required: true
+    description: Code identifying the store or location where the stock movement occurred.
+  - name: stock_code
+    type: string
+    required: true
+    description: Code identifying the specific product or item involved in the movement.
+  - name: movement_ts
+    type: timestamp
+    required: true
+    description: Date and time the stock movement was recorded, enabling chronological
+      tracking of inventory changes.
+  - name: movement_type
+    type: string
+    required: true
+    description: Category of movement sale, return or receipt,
+      indicating why stock levels changed.
+  - name: quantity
+    type: integer
+    required: true
+    description: Number of units moved in the transaction; positive values indicate
+      stock in, negative values indicate stock out.
+  - name: movement_date
+    type: date
+    required: false
+    description: 'Partition column: the calendar date of `movement_ts`.'
+
+primary_key:
+- movement_id
+
+quality:
+  row_rules:
+  - name: movement_id_not_null
+    sql: movement_id IS NOT NULL
+    category: completeness
+    description: movement_id is always present (never null).
+  - name: store_code_not_null
+    sql: store_code IS NOT NULL
+    category: completeness
+    description: store_code is always present (never null).
+  - name: stock_code_not_null
+    sql: stock_code IS NOT NULL
+    category: completeness
+    description: stock_code is always present (never null).
+  - name: movement_ts_not_null
+    sql: movement_ts IS NOT NULL
+    category: completeness
+    description: movement_ts is always present (never null).
+  - name: movement_type_not_null
+    sql: movement_type IS NOT NULL
+    category: completeness
+    description: movement_type is always present (never null).
+  - name: quantity_not_null
+    sql: quantity IS NOT NULL
+    category: completeness
+    description: quantity is always present (never null).
+
+transformations:
+- phase: pre
+  derive:
+    field: movement_date
+    sql: CAST(movement_ts AS DATE)
+- deduplicate:
+    by:
+    - movement_id
+    sort_by:
+    - movement_ts
+    order: desc
+
+materialization:
+  partition_by:
+  - movement_date
+
+dataset: silver_stock_movement
+
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_stock_movement
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: Internal

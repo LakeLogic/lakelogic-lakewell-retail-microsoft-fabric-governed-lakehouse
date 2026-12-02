@@ -1,0 +1,131 @@
+version: 1.0.0
+
+info:
+  title: Gold — Fact Stock Movement
+  target_layer: gold
+  description: 'grain: One row per recorded stock movement event.'
+  table_name: '{gold_layer}_fact_stock_movement'
+  system: stock
+  domain: inventory
+
+model:
+  fields:
+  - name: movement_id
+    type: string
+    required: true
+    description: Unique identifier for each stock movement event, used to track and
+      audit individual inventory transactions.
+  - name: net_units_moved
+    type: integer
+    required: false
+  - name: movement_ts
+    type: timestamp
+    required: false
+    description: Date and time the stock movement was recorded, enabling chronological
+      tracking of inventory changes.
+  - name: stock_code
+    type: string
+    required: false
+    description: Code identifying the specific product or item involved in the movement.
+  - name: store_sk
+    type: string
+    required: true
+    foreign_key:
+      contract: gold_dim_store
+      column: store_sk
+    description: Surrogate key of gold_dim_store, looked up as of movement_ts; '-1'
+      when the dimension does not know the row.
+  - name: movement_type_sk
+    type: string
+    required: true
+    foreign_key:
+      contract: gold_dim_movement_type
+      column: movement_type_sk
+    description: Surrogate key of gold_dim_movement_type, looked up on its business
+      key; '-1' when the dimension does not know the row.
+  - name: movement_date
+    type: date
+    required: false
+    description: 'Partition column: the calendar date of `movement_ts`.'
+  - name: system
+    type: string
+    required: true
+    description: Source system this row came from
+
+dataset: gold_fact_stock_movement
+
+primary_key:
+- movement_id
+
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - movement_id
+      name: movement_id_unique
+      category: uniqueness
+      description: No two rows share the same movement_id.
+  - name: store_sk_unknown_member_rows
+    sql: SELECT COUNT(*) FROM {dataset} WHERE store_sk = '-1'
+    must_be_less_than: 1
+    severity: warning
+    category: consistency
+    description: Rows whose store_sk fell back to the unknown member — the dimension
+      did not know them when this fact ran.
+  - name: movement_type_sk_unknown_member_rows
+    sql: SELECT COUNT(*) FROM {dataset} WHERE movement_type_sk = '-1'
+    must_be_less_than: 1
+    severity: warning
+    category: consistency
+    description: Rows whose movement_type_sk fell back to the unknown member — the
+      dimension did not know them when this fact ran.
+
+transformations:
+- phase: pre
+  sql: |-
+    SELECT
+      r.movement_id,
+      r.movement_ts,
+      r.stock_code,
+      r.quantity AS net_units_moved,
+      COALESCE(d1.store_sk, '-1') AS store_sk,
+      COALESCE(d2.movement_type_sk, '-1') AS movement_type_sk,
+      CAST(r.movement_ts AS DATE) AS movement_date
+    FROM source r
+    LEFT JOIN gold_dim_store d1
+      ON  r.store_code = d1.store_code
+      AND r.movement_ts >= d1.effective_from
+      AND r.movement_ts < COALESCE(d1.effective_to, CAST('9999-12-31 00:00:00' AS TIMESTAMP))
+    LEFT JOIN gold_dim_movement_type d2
+      ON  r.movement_type = d2.movement_type
+- phase: pre
+  derive:
+    field: system
+    sql: '''stock'''
+
+links:
+- name: gold_dim_store
+  type: table
+  path: table:{gold_root}.{gold_layer}_dim_store
+- name: gold_dim_movement_type
+  type: table
+  path: table:{gold_root}.{gold_layer}_dim_movement_type
+
+materialization:
+  strategy: append
+  fact:
+    type: transaction
+  partition_by:
+  - movement_date
+
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_stock_movement
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: Internal

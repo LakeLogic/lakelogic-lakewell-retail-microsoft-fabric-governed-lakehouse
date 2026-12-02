@@ -1,0 +1,66 @@
+/// The bridge from the existing warehouse net sales to the illustrative Finance definition, one row per line,
+/// from contracts/sales/warehouse/contracts/gold/gold_fact_sales_reconciliation.yaml. Thai baht, VAT excluded.
+table gold_fact_sales_reconciliation
+	lineageTag: 3c1d0b8e-2f5a-5d44-9a1e-7b6c0f2a9d31
+
+	/// The amount on a bridge line. Steps are signed; totals are positive.
+	measure 'Bridge Amount' = SUM(gold_fact_sales_reconciliation[amount_baht])
+		formatString: ฿#,0.00
+
+	/// What the steps do not explain. Zero when the bridge closes.
+	measure 'Bridge Residual' = CALCULATE(SUM(gold_fact_sales_reconciliation[amount_baht]), gold_fact_sales_reconciliation[kind] = "residual")
+		formatString: ฿#,0.00
+
+	/// The bridge as a waterfall: the warehouse figure, then each rule. The chart's own total is the Finance figure.
+	measure 'Waterfall Amount' = CALCULATE([Bridge Amount], gold_fact_sales_reconciliation[kind] <> "residual", gold_fact_sales_reconciliation[step_order] <> 6)
+		formatString: ฿#,0
+
+	/// The Finance figure the bridge ends at.
+	measure 'Finance Net Sales' = CALCULATE([Bridge Amount], gold_fact_sales_reconciliation[step_order] = 6)
+		formatString: ฿#,0
+
+	/// The existing warehouse figure the bridge starts from.
+	measure 'Warehouse Net Sales' = CALCULATE([Bridge Amount], gold_fact_sales_reconciliation[step_order] = 1)
+		formatString: ฿#,0
+
+	/// How far the warehouse figure is from the Finance figure.
+	measure 'Warehouse Gap' = [Finance Net Sales] - [Warehouse Net Sales]
+		formatString: ฿#,0
+
+	column step_order
+		dataType: int64
+		sourceColumn: step_order
+		summarizeBy: none
+
+	column step
+		dataType: string
+		sourceColumn: step
+		summarizeBy: none
+		sortByColumn: step_order
+
+	column kind
+		dataType: string
+		sourceColumn: kind
+		summarizeBy: none
+
+	column reason
+		dataType: string
+		sourceColumn: reason
+		summarizeBy: none
+
+	column amount_baht
+		dataType: decimal
+		sourceColumn: amount_baht
+		summarizeBy: sum
+		isHidden
+
+	partition gold_fact_sales_reconciliation = m
+		mode: directQuery
+		source =
+				let
+					Source = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+					Catalog = Source{[Name = DatabricksCatalogPrefix & "_sales", Kind = "Database"]}[Data],
+					Schema = Catalog{[Name = "gold", Kind = "Schema"]}[Data],
+					Table = Schema{[Name = "gold_fact_sales_reconciliation", Kind = "Table"]}[Data]
+				in
+					Table

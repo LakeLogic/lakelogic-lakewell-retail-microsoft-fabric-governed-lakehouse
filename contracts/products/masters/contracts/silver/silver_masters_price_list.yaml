@@ -1,0 +1,73 @@
+version: 1.0.0
+
+info:
+  title: Silver — Masters Price List
+  target_layer: silver
+  description: Sourced from the Masters catalogue system, this dataset holds the selling
+    prices for each product, denominated in Thai Baht, keyed by a unique product code
+    and the date from which each price becomes active. It supports invoicing, margin
+    calculations, and financial reporting by providing a time-versioned view of pricing
+    that can be joined to other systems via the product code.
+  table_name: '{silver_layer}_masters_price_list'
+  system: masters
+  domain: products
+
+model:
+  fields:
+  - name: sku
+    type: string
+    required: true
+    description: Unique product code that identifies each item in the Masters catalogue,
+      used to link pricing to the correct product across systems.
+  - name: effective_from
+    type: date
+    required: true
+    description: The date from which this price becomes active, allowing the business
+      to track price changes and apply the correct rate over time.
+  - name: price_baht
+    type: float
+    required: true
+    description: The selling price of the product in Thai Baht as listed by Masters,
+      used for invoicing, margin calculations, and financial reporting.
+
+primary_key:
+- sku
+- effective_from
+
+quality:
+  row_rules:
+  - name: sku_not_null
+    sql: sku IS NOT NULL
+    category: completeness
+    description: sku is always present (never null).
+  - name: effective_from_not_null
+    sql: effective_from IS NOT NULL
+    category: completeness
+    description: effective_from is always present (never null).
+  - name: price_baht_not_null
+    sql: price_baht IS NOT NULL
+    category: completeness
+    description: price_baht is always present (never null).
+
+transformations:
+- deduplicate:
+    by:
+    - sku
+    - effective_from
+    sort_by:
+    - _lakelogic_processed_at
+    order: desc
+
+dataset: silver_masters_price_list
+
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_masters_price_list
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: Internal

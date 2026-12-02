@@ -1,0 +1,46 @@
+version: 1.0.0
+
+info:
+  title: Bronze — Receiving Goods Receipt Line
+  target_layer: bronze
+  description: 'Receiving Goods Receipt Line as landed from the receiving system: one row per source record, kept as it arrived before Silver types, de-duplicates and checks it.'
+  table_name: '{bronze_layer}_receiving_goods_receipt_line'
+  domain: suppliers
+  system: receiving
+
+model:
+  fields:
+  - name: receipt_id
+    type: string
+  - name: po_id
+    type: string
+  - name: delivery_note_no
+    type: string
+  - name: store_code
+    type: string
+  - name: sku
+    type: string
+  - name: received_qty
+    type: integer
+  - name: received_date
+    type: date
+
+source:
+  type: landing
+  path: '{landing_root}/goods_receipt_line'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  # Incremental: the first load reads every date folder, later runs only new ones. Without it, a
+  # partitioned landing in the default full mode scans only the last 30 days (2026-12-01).
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+
+primary_key:
+- receipt_id
+- sku
+
+dataset: bronze_receiving_goods_receipt_line
+
+compliance:
+  sensitivity: Internal

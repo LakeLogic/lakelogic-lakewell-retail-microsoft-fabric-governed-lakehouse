@@ -1,0 +1,109 @@
+version: 1.0.0
+
+info:
+  title: Gold — Fact Online Order Event
+  target_layer: gold
+  description: 'grain: One row per order event (each status change or action recorded
+    against an order).'
+  table_name: '{gold_layer}_fact_online_order_event'
+  system: online
+  domain: sales
+
+model:
+  fields:
+  - name: order_id
+    type: string
+    required: true
+    description: Unique identifier for a customer order, used to track and link all
+      activity related to a single purchase.
+  - name: event
+    type: string
+    required: true
+    description: The action or milestone that occurred on the order, an order placed, a status update or a refund.
+  - name: event_ts
+    type: timestamp
+    required: true
+    description: The date and time the event occurred, enabling chronological tracking
+      of order activity.
+  - name: status_sk
+    type: string
+    required: true
+    foreign_key:
+      contract: gold_dim_online_order_event_status
+      column: status_sk
+    description: Surrogate key of gold_dim_online_order_event_status, looked up on
+      its business key; '-1' when the dimension does not know the row.
+  - name: event_date
+    type: date
+    required: false
+    description: 'Partition column: the calendar date of `event_ts`.'
+  - name: system
+    type: string
+    required: true
+    description: Source system this row came from
+
+dataset: gold_fact_online_order_event
+
+primary_key:
+- order_id
+- event
+- event_ts
+
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - order_id
+      - event
+      - event_ts
+      name: order_id_event_event_ts_unique
+      category: uniqueness
+      description: No two rows share the same order_id, event, event_ts.
+  - name: status_sk_unknown_member_rows
+    sql: SELECT COUNT(*) FROM {dataset} WHERE status_sk = '-1'
+    must_be_less_than: 1
+    severity: warning
+    category: consistency
+    description: Rows whose status_sk fell back to the unknown member — the dimension
+      did not know them when this fact ran.
+
+transformations:
+- phase: pre
+  sql: |-
+    SELECT
+      r.order_id,
+      r.event,
+      r.event_ts,
+      COALESCE(d1.status_sk, '-1') AS status_sk,
+      CAST(r.event_ts AS DATE) AS event_date
+    FROM source r
+    LEFT JOIN gold_dim_online_order_event_status d1
+      ON  r.status = d1.status
+- phase: pre
+  derive:
+    field: system
+    sql: '''online'''
+
+links:
+- name: gold_dim_online_order_event_status
+  type: table
+  path: table:{gold_root}.{gold_layer}_dim_online_order_event_status
+
+materialization:
+  strategy: append
+  fact:
+    type: factless
+  partition_by:
+  - event_date
+
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_online_order_event
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: Internal

@@ -1,0 +1,77 @@
+version: 1.0.0
+
+info:
+  title: Gold — Dim Promotion
+  target_layer: gold
+  description: 'grain: one row per promotional campaign'
+  table_name: '{gold_layer}_dim_promotion'
+  system: masters
+  domain: products
+
+model:
+  fields:
+  - name: promotion_sk
+    type: string
+    required: false
+    description: 'Surrogate key: sha256 of the business key, written by the materializer;
+      ''-1'' is the unknown member.'
+  - name: promo_id
+    type: string
+    required: true
+    description: Unique identifier for a promotional campaign, used to track and reference
+      specific promotions across systems.
+  - name: sku
+    type: string
+    required: false
+    description: Stock Keeping Unit code that identifies the specific product included
+      in the promotion.
+  - name: start_date
+    type: date
+    required: false
+    description: The date the promotion becomes active and customers can begin receiving
+      the discount.
+  - name: end_date
+    type: date
+    required: false
+    description: The date the promotion expires and the discounted pricing is no longer
+      applied.
+  - name: discount_pct
+    type: float
+    required: false
+    description: The percentage discount applied to the product's price during the
+      promotional period.
+  - name: system
+    type: string
+    required: true
+    description: Source system this row came from
+
+dataset: gold_dim_promotion
+
+primary_key:
+- promo_id
+
+materialization:
+  scd1:
+    surrogate_key: promotion_sk
+    surrogate_key_strategy: hash
+    unknown_member:
+      enabled: true
+      surrogate_key_value: '-1'
+
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_masters_promotion
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+transformations:
+- phase: pre
+  derive:
+    field: system
+    sql: '''masters'''
+
+compliance:
+  sensitivity: Internal

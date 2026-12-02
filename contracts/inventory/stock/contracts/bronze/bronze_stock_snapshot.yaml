@@ -1,0 +1,44 @@
+version: 1.0.0
+
+info:
+  title: Bronze — Stock Snapshot
+  target_layer: bronze
+  description: 'Stock Snapshot as landed from the stock system: one row per source record, kept as it arrived before Silver types, de-duplicates and checks it.'
+  table_name: '{bronze_layer}_stock_snapshot'
+  domain: inventory
+  system: stock
+
+model:
+  fields:
+  - name: store_code
+    type: string
+    description: Unique identifier for the retail location where stock is held. Used to track inventory levels across different stores.
+  - name: stock_code
+    type: string
+    description: Unique identifier for a product or SKU in the inventory system. Links stock records to product details and pricing information.
+  - name: snapshot_date
+    type: string
+    description: The date on which the stock levels were recorded. Enables point-in-time inventory reporting and trend analysis.
+  - name: on_hand
+    type: integer
+
+source:
+  type: landing
+  path: '{landing_root}/stock_snapshot'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  # Incremental: the first load reads every date folder, later runs only new ones. Without it, a
+  # partitioned landing in the default full mode scans only the last 30 days (2026-12-01).
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+
+primary_key:
+- store_code
+- stock_code
+- snapshot_date
+
+dataset: bronze_stock_snapshot
+
+compliance:
+  sensitivity: Internal

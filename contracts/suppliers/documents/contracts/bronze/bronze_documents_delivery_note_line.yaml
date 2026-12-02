@@ -1,0 +1,68 @@
+version: 1.0.0
+
+info:
+  title: Bronze — Documents Delivery Note Line
+  target_layer: bronze
+  description: One row per line of a supplier's delivery note, read from the PDF the supplier sends.
+    The header (note number, purchase order, supplier, store, date) is read from the page text;
+    the lines come from the note's SKU / Delivered qty table.
+  table_name: '{bronze_layer}_documents_delivery_note_line'
+  domain: suppliers
+  system: documents
+
+model:
+  fields:
+  - name: delivery_note_no
+    type: string
+    description: The delivery note number printed on the note.
+    extraction_task: metadata
+    extraction_examples: ['Delivery note no:\s*(\S+)']
+  - name: po_id
+    type: string
+    description: The purchase order the delivery is against.
+    extraction_task: metadata
+    extraction_examples: ['Purchase order:\s*(\S+)']
+  - name: supplier_name
+    type: string
+    description: The supplier named on the note.
+    extraction_task: metadata
+    extraction_examples: ['Supplier:\s*(.+?)\n']
+  - name: delivered_to
+    type: string
+    description: The store code the goods were delivered to.
+    extraction_task: metadata
+    extraction_examples: ['Delivered to:\s*(\S+)']
+  - name: delivery_date
+    type: date
+    description: The delivery date printed on the note.
+    extraction_task: metadata
+    extraction_examples: ['Date:\s*(\d{4}-\d{2}-\d{2})']
+  - name: sku
+    type: string
+    description: The product delivered, from the note's SKU column.
+  - name: delivered_qty
+    type: integer
+    description: Units delivered, from the note's Delivered qty column.
+
+source:
+  type: landing
+  path: '{landing_root}/delivery_note_line'
+  format: pdf
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  # Incremental: the first load reads every date folder, later runs only new ones. Without it, a
+  # partitioned landing in the default full mode scans only the last 30 days (2026-12-01).
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+
+extraction:
+  provider: pdfplumber
+
+primary_key:
+- delivery_note_no
+- sku
+
+dataset: bronze_documents_delivery_note_line
+
+compliance:
+  sensitivity: Internal

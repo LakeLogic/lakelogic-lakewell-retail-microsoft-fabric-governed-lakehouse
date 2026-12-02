@@ -1,0 +1,62 @@
+version: 1.0.0
+
+info:
+  title: Gold — Dim Supplier
+  target_layer: gold
+  description: 'grain: one row per supplier'
+  table_name: '{gold_layer}_dim_supplier'
+  system: procurement
+  domain: suppliers
+
+model:
+  fields:
+  - name: supplier_sk
+    type: string
+    required: false
+    description: 'Surrogate key: sha256 of the business key, written by the materializer;
+      ''-1'' is the unknown member.'
+  - name: supplier_id
+    type: string
+    required: true
+    description: Unique identifier assigned to each supplier in the procurement system,
+      used to track and reference supplier records across transactions.
+  - name: supplier_name
+    type: string
+    required: false
+    description: The registered business name of the supplier as recorded in the procurement
+      system.
+  - name: system
+    type: string
+    required: true
+    description: Source system this row came from
+
+dataset: gold_dim_supplier
+
+primary_key:
+- supplier_id
+
+materialization:
+  scd1:
+    surrogate_key: supplier_sk
+    surrogate_key_strategy: hash
+    unknown_member:
+      enabled: true
+      surrogate_key_value: '-1'
+
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_procurement_supplier
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+transformations:
+- phase: pre
+  derive:
+    field: system
+    sql: '''procurement'''
+
+compliance:
+  sensitivity: Internal

@@ -1,0 +1,40 @@
+version: 1.0.0
+
+info:
+  title: Bronze — Masters Price List
+  target_layer: bronze
+  description: 'Masters Price List as landed from the masters system: one row per source record, kept as it arrived before Silver types, de-duplicates and checks it.'
+  table_name: '{bronze_layer}_masters_price_list'
+  domain: products
+  system: masters
+
+model:
+  fields:
+  - name: sku
+    type: string
+    description: Unique product code that identifies each item in the Masters catalogue, used to link pricing to the correct product across systems.
+  - name: effective_from
+    type: date
+    description: The date from which this price becomes active, allowing the business to track price changes and apply the correct rate over time.
+  - name: price_baht
+    type: decimal
+
+source:
+  type: landing
+  path: '{landing_root}/price_list'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  # Incremental: the first load reads every date folder, later runs only new ones. Without it, a
+  # partitioned landing in the default full mode scans only the last 30 days (2026-12-01).
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+
+primary_key:
+- sku
+- effective_from
+
+dataset: bronze_masters_price_list
+
+compliance:
+  sensitivity: Internal

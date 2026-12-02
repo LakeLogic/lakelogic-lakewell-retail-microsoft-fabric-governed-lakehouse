@@ -1,0 +1,91 @@
+version: 1.0.0
+
+info:
+  title: Silver — Online Order Event
+  target_layer: silver
+  description: Sourced from the online sales domain, this dataset captures a chronological
+    log of actions and milestones that occur against customer orders — orders placed, status updates and refunds — each stamped with the exact date and time the event
+    took place. Each record links an event and its corresponding order fulfilment
+    status back to a single customer order identifier, allowing activity across the
+    lifecycle of a purchase to be traced and sequenced.
+  table_name: '{silver_layer}_online_order_event'
+  system: online
+  domain: sales
+
+model:
+  fields:
+  - name: order_id
+    type: string
+    required: true
+    description: Unique identifier for a customer order, used to track and link all
+      activity related to a single purchase.
+  - name: event
+    type: string
+    required: true
+    description: The action or milestone that occurred on the order, an order placed, a status update or a refund.
+  - name: status
+    type: string
+    required: false
+    description: The current state of the order at the time of the event, reflecting
+      where it stands in the fulfillment process.
+  - name: event_ts
+    type: timestamp
+    required: true
+    description: The date and time the event occurred, enabling chronological tracking
+      of order activity.
+  - name: event_date
+    type: date
+    required: false
+    description: 'Partition column: the calendar date of `event_ts`.'
+
+primary_key:
+- order_id
+- event
+- event_ts
+
+quality:
+  row_rules:
+  - name: order_id_not_null
+    sql: order_id IS NOT NULL
+    category: completeness
+    description: order_id is always present (never null).
+  - name: event_not_null
+    sql: event IS NOT NULL
+    category: completeness
+    description: event is always present (never null).
+  - name: event_ts_not_null
+    sql: event_ts IS NOT NULL
+    category: completeness
+    description: event_ts is always present (never null).
+
+transformations:
+- phase: pre
+  derive:
+    field: event_date
+    sql: CAST(event_ts AS DATE)
+- deduplicate:
+    by:
+    - order_id
+    - event
+    - event_ts
+    sort_by:
+    - _lakelogic_processed_at
+    order: desc
+
+materialization:
+  partition_by:
+  - event_date
+
+dataset: silver_online_order_event
+
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_online_order_event
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: Internal

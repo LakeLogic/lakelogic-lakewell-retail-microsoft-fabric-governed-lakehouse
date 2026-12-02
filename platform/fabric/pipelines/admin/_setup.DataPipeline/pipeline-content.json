@@ -1,0 +1,1475 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "name": "Setup reference",
+        "type": "TridentNotebook",
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": true
+        },
+        "typeProperties": {
+          "notebookId": "3fa6ecfb-b069-56e1-aa86-0c95ca1e2291",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "environment": {
+              "value": "dev",
+              "type": "string"
+            },
+            "storage_mode": {
+              "value": "catalog",
+              "type": "string"
+            },
+            "telemetry_endpoint": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_endpoint",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_vault": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_vault",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_secret": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_secret",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "lakehouse_name": {
+              "value": "lakewell_retail",
+              "type": "string"
+            },
+            "domain": {
+              "value": "reference",
+              "type": "string"
+            },
+            "default_lakehouse": {
+              "value": "lakewell_retail_reference",
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": []
+      },
+      {
+        "name": "Setup products",
+        "type": "TridentNotebook",
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": true
+        },
+        "typeProperties": {
+          "notebookId": "3fa6ecfb-b069-56e1-aa86-0c95ca1e2291",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "environment": {
+              "value": "dev",
+              "type": "string"
+            },
+            "storage_mode": {
+              "value": "catalog",
+              "type": "string"
+            },
+            "telemetry_endpoint": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_endpoint",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_vault": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_vault",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_secret": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_secret",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "lakehouse_name": {
+              "value": "lakewell_retail",
+              "type": "string"
+            },
+            "domain": {
+              "value": "products",
+              "type": "string"
+            },
+            "default_lakehouse": {
+              "value": "lakewell_retail_products",
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": [
+          {
+            "activity": "Setup reference",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Setup members",
+        "type": "TridentNotebook",
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": true
+        },
+        "typeProperties": {
+          "notebookId": "3fa6ecfb-b069-56e1-aa86-0c95ca1e2291",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "environment": {
+              "value": "dev",
+              "type": "string"
+            },
+            "storage_mode": {
+              "value": "catalog",
+              "type": "string"
+            },
+            "telemetry_endpoint": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_endpoint",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_vault": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_vault",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_secret": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_secret",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "lakehouse_name": {
+              "value": "lakewell_retail",
+              "type": "string"
+            },
+            "domain": {
+              "value": "members",
+              "type": "string"
+            },
+            "default_lakehouse": {
+              "value": "lakewell_retail_members",
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": [
+          {
+            "activity": "Setup products",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Setup inventory",
+        "type": "TridentNotebook",
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": true
+        },
+        "typeProperties": {
+          "notebookId": "3fa6ecfb-b069-56e1-aa86-0c95ca1e2291",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "environment": {
+              "value": "dev",
+              "type": "string"
+            },
+            "storage_mode": {
+              "value": "catalog",
+              "type": "string"
+            },
+            "telemetry_endpoint": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_endpoint",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_vault": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_vault",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_secret": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_secret",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "lakehouse_name": {
+              "value": "lakewell_retail",
+              "type": "string"
+            },
+            "domain": {
+              "value": "inventory",
+              "type": "string"
+            },
+            "default_lakehouse": {
+              "value": "lakewell_retail_inventory",
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": [
+          {
+            "activity": "Setup members",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Setup suppliers",
+        "type": "TridentNotebook",
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": true
+        },
+        "typeProperties": {
+          "notebookId": "3fa6ecfb-b069-56e1-aa86-0c95ca1e2291",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "environment": {
+              "value": "dev",
+              "type": "string"
+            },
+            "storage_mode": {
+              "value": "catalog",
+              "type": "string"
+            },
+            "telemetry_endpoint": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_endpoint",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_vault": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_vault",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_secret": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_secret",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "lakehouse_name": {
+              "value": "lakewell_retail",
+              "type": "string"
+            },
+            "domain": {
+              "value": "suppliers",
+              "type": "string"
+            },
+            "default_lakehouse": {
+              "value": "lakewell_retail_suppliers",
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": [
+          {
+            "activity": "Setup inventory",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Setup sales",
+        "type": "TridentNotebook",
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": true
+        },
+        "typeProperties": {
+          "notebookId": "3fa6ecfb-b069-56e1-aa86-0c95ca1e2291",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "environment": {
+              "value": "dev",
+              "type": "string"
+            },
+            "storage_mode": {
+              "value": "catalog",
+              "type": "string"
+            },
+            "telemetry_endpoint": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_endpoint",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_vault": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_vault",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_secret": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_secret",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "lakehouse_name": {
+              "value": "lakewell_retail",
+              "type": "string"
+            },
+            "domain": {
+              "value": "sales",
+              "type": "string"
+            },
+            "default_lakehouse": {
+              "value": "lakewell_retail_sales",
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": [
+          {
+            "activity": "Setup suppliers",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "DDL reference_internal",
+        "type": "TridentNotebook",
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": true
+        },
+        "typeProperties": {
+          "notebookId": "bce46013-f05c-58d3-8179-54f1bfddf52d",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "domain": {
+              "value": "reference",
+              "type": "string"
+            },
+            "system": {
+              "value": "internal",
+              "type": "string"
+            },
+            "environment": {
+              "value": "dev",
+              "type": "string"
+            },
+            "storage_mode": {
+              "value": "catalog",
+              "type": "string"
+            },
+            "telemetry_endpoint": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_endpoint",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_vault": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_vault",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_secret": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_secret",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "lakehouse_name": {
+              "value": "lakewell_retail",
+              "type": "string"
+            },
+            "ddl_only": {
+              "value": "true",
+              "type": "string"
+            },
+            "target_layers": {
+              "value": "bronze, silver, gold",
+              "type": "string"
+            },
+            "default_lakehouse": {
+              "value": "lakewell_retail_reference",
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": [
+          {
+            "activity": "Setup sales",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "DDL products_masters",
+        "type": "TridentNotebook",
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": true
+        },
+        "typeProperties": {
+          "notebookId": "bce46013-f05c-58d3-8179-54f1bfddf52d",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "domain": {
+              "value": "products",
+              "type": "string"
+            },
+            "system": {
+              "value": "masters",
+              "type": "string"
+            },
+            "environment": {
+              "value": "dev",
+              "type": "string"
+            },
+            "storage_mode": {
+              "value": "catalog",
+              "type": "string"
+            },
+            "telemetry_endpoint": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_endpoint",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_vault": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_vault",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_secret": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_secret",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "lakehouse_name": {
+              "value": "lakewell_retail",
+              "type": "string"
+            },
+            "ddl_only": {
+              "value": "true",
+              "type": "string"
+            },
+            "target_layers": {
+              "value": "bronze, silver, gold",
+              "type": "string"
+            },
+            "default_lakehouse": {
+              "value": "lakewell_retail_products",
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": [
+          {
+            "activity": "DDL reference_internal",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "DDL members_crm",
+        "type": "TridentNotebook",
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": true
+        },
+        "typeProperties": {
+          "notebookId": "bce46013-f05c-58d3-8179-54f1bfddf52d",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "domain": {
+              "value": "members",
+              "type": "string"
+            },
+            "system": {
+              "value": "crm",
+              "type": "string"
+            },
+            "environment": {
+              "value": "dev",
+              "type": "string"
+            },
+            "storage_mode": {
+              "value": "catalog",
+              "type": "string"
+            },
+            "telemetry_endpoint": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_endpoint",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_vault": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_vault",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_secret": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_secret",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "lakehouse_name": {
+              "value": "lakewell_retail",
+              "type": "string"
+            },
+            "ddl_only": {
+              "value": "true",
+              "type": "string"
+            },
+            "target_layers": {
+              "value": "bronze, silver, gold",
+              "type": "string"
+            },
+            "default_lakehouse": {
+              "value": "lakewell_retail_members",
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": [
+          {
+            "activity": "DDL products_masters",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "DDL inventory_masters",
+        "type": "TridentNotebook",
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": true
+        },
+        "typeProperties": {
+          "notebookId": "bce46013-f05c-58d3-8179-54f1bfddf52d",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "domain": {
+              "value": "inventory",
+              "type": "string"
+            },
+            "system": {
+              "value": "masters",
+              "type": "string"
+            },
+            "environment": {
+              "value": "dev",
+              "type": "string"
+            },
+            "storage_mode": {
+              "value": "catalog",
+              "type": "string"
+            },
+            "telemetry_endpoint": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_endpoint",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_vault": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_vault",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_secret": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_secret",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "lakehouse_name": {
+              "value": "lakewell_retail",
+              "type": "string"
+            },
+            "ddl_only": {
+              "value": "true",
+              "type": "string"
+            },
+            "target_layers": {
+              "value": "bronze, silver, gold",
+              "type": "string"
+            },
+            "default_lakehouse": {
+              "value": "lakewell_retail_inventory",
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": [
+          {
+            "activity": "DDL members_crm",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "DDL inventory_stock",
+        "type": "TridentNotebook",
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": true
+        },
+        "typeProperties": {
+          "notebookId": "bce46013-f05c-58d3-8179-54f1bfddf52d",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "domain": {
+              "value": "inventory",
+              "type": "string"
+            },
+            "system": {
+              "value": "stock",
+              "type": "string"
+            },
+            "environment": {
+              "value": "dev",
+              "type": "string"
+            },
+            "storage_mode": {
+              "value": "catalog",
+              "type": "string"
+            },
+            "telemetry_endpoint": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_endpoint",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_vault": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_vault",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_secret": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_secret",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "lakehouse_name": {
+              "value": "lakewell_retail",
+              "type": "string"
+            },
+            "ddl_only": {
+              "value": "true",
+              "type": "string"
+            },
+            "target_layers": {
+              "value": "bronze, silver, gold",
+              "type": "string"
+            },
+            "default_lakehouse": {
+              "value": "lakewell_retail_inventory",
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": [
+          {
+            "activity": "DDL inventory_masters",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "DDL suppliers_procurement",
+        "type": "TridentNotebook",
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": true
+        },
+        "typeProperties": {
+          "notebookId": "bce46013-f05c-58d3-8179-54f1bfddf52d",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "domain": {
+              "value": "suppliers",
+              "type": "string"
+            },
+            "system": {
+              "value": "procurement",
+              "type": "string"
+            },
+            "environment": {
+              "value": "dev",
+              "type": "string"
+            },
+            "storage_mode": {
+              "value": "catalog",
+              "type": "string"
+            },
+            "telemetry_endpoint": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_endpoint",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_vault": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_vault",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_secret": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_secret",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "lakehouse_name": {
+              "value": "lakewell_retail",
+              "type": "string"
+            },
+            "ddl_only": {
+              "value": "true",
+              "type": "string"
+            },
+            "target_layers": {
+              "value": "bronze, silver, gold",
+              "type": "string"
+            },
+            "default_lakehouse": {
+              "value": "lakewell_retail_suppliers",
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": [
+          {
+            "activity": "DDL inventory_stock",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "DDL suppliers_documents",
+        "type": "TridentNotebook",
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": true
+        },
+        "typeProperties": {
+          "notebookId": "bce46013-f05c-58d3-8179-54f1bfddf52d",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "domain": {
+              "value": "suppliers",
+              "type": "string"
+            },
+            "system": {
+              "value": "documents",
+              "type": "string"
+            },
+            "environment": {
+              "value": "dev",
+              "type": "string"
+            },
+            "storage_mode": {
+              "value": "catalog",
+              "type": "string"
+            },
+            "telemetry_endpoint": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_endpoint",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_vault": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_vault",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_secret": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_secret",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "lakehouse_name": {
+              "value": "lakewell_retail",
+              "type": "string"
+            },
+            "ddl_only": {
+              "value": "true",
+              "type": "string"
+            },
+            "target_layers": {
+              "value": "bronze, silver, gold",
+              "type": "string"
+            },
+            "default_lakehouse": {
+              "value": "lakewell_retail_suppliers",
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": [
+          {
+            "activity": "DDL suppliers_procurement",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "DDL suppliers_receiving",
+        "type": "TridentNotebook",
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": true
+        },
+        "typeProperties": {
+          "notebookId": "bce46013-f05c-58d3-8179-54f1bfddf52d",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "domain": {
+              "value": "suppliers",
+              "type": "string"
+            },
+            "system": {
+              "value": "receiving",
+              "type": "string"
+            },
+            "environment": {
+              "value": "dev",
+              "type": "string"
+            },
+            "storage_mode": {
+              "value": "catalog",
+              "type": "string"
+            },
+            "telemetry_endpoint": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_endpoint",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_vault": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_vault",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_secret": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_secret",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "lakehouse_name": {
+              "value": "lakewell_retail",
+              "type": "string"
+            },
+            "ddl_only": {
+              "value": "true",
+              "type": "string"
+            },
+            "target_layers": {
+              "value": "bronze, silver, gold",
+              "type": "string"
+            },
+            "default_lakehouse": {
+              "value": "lakewell_retail_suppliers",
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": [
+          {
+            "activity": "DDL suppliers_documents",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "DDL sales_online",
+        "type": "TridentNotebook",
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": true
+        },
+        "typeProperties": {
+          "notebookId": "bce46013-f05c-58d3-8179-54f1bfddf52d",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "domain": {
+              "value": "sales",
+              "type": "string"
+            },
+            "system": {
+              "value": "online",
+              "type": "string"
+            },
+            "environment": {
+              "value": "dev",
+              "type": "string"
+            },
+            "storage_mode": {
+              "value": "catalog",
+              "type": "string"
+            },
+            "telemetry_endpoint": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_endpoint",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_vault": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_vault",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_secret": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_secret",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "lakehouse_name": {
+              "value": "lakewell_retail",
+              "type": "string"
+            },
+            "ddl_only": {
+              "value": "true",
+              "type": "string"
+            },
+            "target_layers": {
+              "value": "bronze, silver, gold",
+              "type": "string"
+            },
+            "default_lakehouse": {
+              "value": "lakewell_retail_sales",
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": [
+          {
+            "activity": "DDL suppliers_receiving",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "DDL sales_pos",
+        "type": "TridentNotebook",
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": true
+        },
+        "typeProperties": {
+          "notebookId": "bce46013-f05c-58d3-8179-54f1bfddf52d",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "domain": {
+              "value": "sales",
+              "type": "string"
+            },
+            "system": {
+              "value": "pos",
+              "type": "string"
+            },
+            "environment": {
+              "value": "dev",
+              "type": "string"
+            },
+            "storage_mode": {
+              "value": "catalog",
+              "type": "string"
+            },
+            "telemetry_endpoint": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_endpoint",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_vault": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_vault",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_secret": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_secret",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "lakehouse_name": {
+              "value": "lakewell_retail",
+              "type": "string"
+            },
+            "ddl_only": {
+              "value": "true",
+              "type": "string"
+            },
+            "target_layers": {
+              "value": "bronze, silver, gold",
+              "type": "string"
+            },
+            "default_lakehouse": {
+              "value": "lakewell_retail_sales",
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": [
+          {
+            "activity": "DDL sales_online",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "DDL sales_warehouse",
+        "type": "TridentNotebook",
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": true
+        },
+        "typeProperties": {
+          "notebookId": "bce46013-f05c-58d3-8179-54f1bfddf52d",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "domain": {
+              "value": "sales",
+              "type": "string"
+            },
+            "system": {
+              "value": "warehouse",
+              "type": "string"
+            },
+            "environment": {
+              "value": "dev",
+              "type": "string"
+            },
+            "storage_mode": {
+              "value": "catalog",
+              "type": "string"
+            },
+            "telemetry_endpoint": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_endpoint",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_vault": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_vault",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_secret": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_secret",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "lakehouse_name": {
+              "value": "lakewell_retail",
+              "type": "string"
+            },
+            "ddl_only": {
+              "value": "true",
+              "type": "string"
+            },
+            "target_layers": {
+              "value": "bronze, silver, gold",
+              "type": "string"
+            },
+            "default_lakehouse": {
+              "value": "lakewell_retail_sales",
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": [
+          {
+            "activity": "DDL sales_pos",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "DDL sales_feedback",
+        "type": "TridentNotebook",
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": true
+        },
+        "typeProperties": {
+          "notebookId": "bce46013-f05c-58d3-8179-54f1bfddf52d",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "domain": {
+              "value": "sales",
+              "type": "string"
+            },
+            "system": {
+              "value": "feedback",
+              "type": "string"
+            },
+            "environment": {
+              "value": "dev",
+              "type": "string"
+            },
+            "storage_mode": {
+              "value": "catalog",
+              "type": "string"
+            },
+            "telemetry_endpoint": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_endpoint",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_vault": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_vault",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "telemetry_key_secret": {
+              "value": {
+                "value": "@pipeline().parameters.telemetry_key_secret",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "lakehouse_name": {
+              "value": "lakewell_retail",
+              "type": "string"
+            },
+            "ddl_only": {
+              "value": "true",
+              "type": "string"
+            },
+            "target_layers": {
+              "value": "bronze, silver, gold",
+              "type": "string"
+            },
+            "default_lakehouse": {
+              "value": "lakewell_retail_sales",
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": [
+          {
+            "activity": "DDL sales_warehouse",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      }
+    ],
+    "parameters": {
+      "telemetry_endpoint": {
+        "type": "string",
+        "defaultValue": ""
+      },
+      "telemetry_key": {
+        "type": "string",
+        "defaultValue": ""
+      },
+      "telemetry_key_vault": {
+        "type": "string",
+        "defaultValue": ""
+      },
+      "telemetry_key_secret": {
+        "type": "string",
+        "defaultValue": ""
+      }
+    }
+  }
+}

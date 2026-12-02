@@ -1,0 +1,131 @@
+version: 1.0.0
+
+info:
+  title: Gold — Fact Goods Receipt Line
+  target_layer: gold
+  description: 'grain: one row per goods receipt line (receipt_id + sku)'
+  table_name: '{gold_layer}_fact_goods_receipt_line'
+  system: receiving
+  domain: suppliers
+
+model:
+  fields:
+  - name: receipt_id
+    type: string
+    required: true
+  - name: sku
+    type: string
+    required: true
+  - name: total_received_qty
+    type: integer
+    required: false
+  - name: po_id
+    type: string
+    required: false
+  - name: delivery_note_no
+    type: string
+    required: false
+  - name: received_date
+    type: date
+    required: false
+  - name: product_sk
+    type: string
+    required: true
+    foreign_key:
+      contract: gold_dim_product
+      column: product_sk
+    description: Surrogate key of gold_dim_product, looked up as of received_date;
+      '-1' when the dimension does not know the row.
+  - name: store_sk
+    type: string
+    required: true
+    foreign_key:
+      contract: gold_dim_store
+      column: store_sk
+    description: Surrogate key of gold_dim_store, looked up as of received_date; '-1'
+      when the dimension does not know the row.
+  - name: system
+    type: string
+    required: true
+    description: Source system this row came from
+
+dataset: gold_fact_goods_receipt_line
+
+primary_key:
+- receipt_id
+- sku
+
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - receipt_id
+      - sku
+      name: receipt_id_sku_unique
+      category: uniqueness
+      description: No two rows share the same receipt_id, sku.
+  - name: product_sk_unknown_member_rows
+    sql: SELECT COUNT(*) FROM {dataset} WHERE product_sk = '-1'
+    must_be_less_than: 1
+    severity: warning
+    category: consistency
+    description: Rows whose product_sk fell back to the unknown member — the dimension
+      did not know them when this fact ran.
+  - name: store_sk_unknown_member_rows
+    sql: SELECT COUNT(*) FROM {dataset} WHERE store_sk = '-1'
+    must_be_less_than: 1
+    severity: warning
+    category: consistency
+    description: Rows whose store_sk fell back to the unknown member — the dimension
+      did not know them when this fact ran.
+
+transformations:
+- phase: pre
+  sql: |-
+    SELECT
+      r.receipt_id,
+      r.sku,
+      r.po_id,
+      r.delivery_note_no,
+      r.received_date,
+      r.received_qty AS total_received_qty,
+      COALESCE(d1.product_sk, '-1') AS product_sk,
+      COALESCE(d2.store_sk, '-1') AS store_sk
+    FROM source r
+    LEFT JOIN gold_dim_product d1
+      ON  r.sku = d1.sku
+      AND r.received_date >= d1.effective_from
+      AND r.received_date < COALESCE(d1.effective_to, CAST('9999-12-31 00:00:00' AS TIMESTAMP))
+    LEFT JOIN gold_dim_store d2
+      ON  r.store_code = d2.store_code
+      AND r.received_date >= d2.effective_from
+      AND r.received_date < COALESCE(d2.effective_to, CAST('9999-12-31 00:00:00' AS TIMESTAMP))
+- phase: pre
+  derive:
+    field: system
+    sql: '''receiving'''
+
+links:
+- name: gold_dim_product
+  type: table
+  path: table:`{domain_catalog_prefix}_products`.{gold_layer}.{gold_layer}_dim_product
+- name: gold_dim_store
+  type: table
+  path: table:`{domain_catalog_prefix}_inventory`.{gold_layer}.{gold_layer}_dim_store
+
+materialization:
+  strategy: append
+  fact:
+    type: transaction
+
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_receiving_goods_receipt_line
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: Internal

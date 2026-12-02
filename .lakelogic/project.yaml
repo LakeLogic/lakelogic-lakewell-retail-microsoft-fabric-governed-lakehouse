@@ -1,0 +1,9 @@
+# Written by LakeLogic on every delivery. It names the LakeLogic project this repository
+# was delivered from, so "Upgrade a LakeLogic estate" can continue that project.
+# It holds no secret. Keep it, or the next upgrade starts a new project.
+schema: lakelogic.project/v1
+project_id: proj-67823eade98c4994
+project_name: LakeWell-Retail blueprint (synthetic)
+revision: chv1:76c639ba4fa0c47f0dc3d38d0d252a5a83e25bf1be192620b7643c79314e0c92
+seal: sha256:458686e33348a10e5598603e32d6ad48cd45da5c4c2d47e9311219748d9d0ebd
+snapshot: snap-9023f849ea0e438c

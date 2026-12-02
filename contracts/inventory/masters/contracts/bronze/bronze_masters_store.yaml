@@ -1,0 +1,45 @@
+version: 1.0.0
+
+info:
+  title: Bronze — Masters Store
+  target_layer: bronze
+  description: 'Masters Store as landed from the masters system: one row per source record, kept as it arrived before Silver types, de-duplicates and checks it.'
+  table_name: '{bronze_layer}_masters_store'
+  domain: inventory
+  system: masters
+
+model:
+  fields:
+  - name: store_code
+    type: string
+    description: Unique identifier assigned to each store, used to link inventory and sales data back to a specific location.
+  - name: store_name
+    type: string
+    description: The trading name of the store as it appears in reports and customer-facing materials.
+  - name: region
+    type: string
+    description: The geographic region the store belongs to, used to group and compare performance across territories.
+  - name: format
+    type: string
+    description: The store's retail format (Mall, Street or Hypermarket), which drives ranging and replenishment rules.
+  - name: opened_date
+    type: date
+
+source:
+  type: landing
+  path: '{landing_root}/store'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  # Incremental: the first load reads every date folder, later runs only new ones. Without it, a
+  # partitioned landing in the default full mode scans only the last 30 days (2026-12-01).
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+
+primary_key:
+- store_code
+
+dataset: bronze_masters_store
+
+compliance:
+  sensitivity: Internal

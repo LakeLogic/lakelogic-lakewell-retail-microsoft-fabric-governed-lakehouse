@@ -1,0 +1,48 @@
+version: 1.0.0
+
+info:
+  title: Bronze — Stock Movement
+  target_layer: bronze
+  description: 'Stock Movement as landed from the stock system: one row per source record, kept as it arrived before Silver types, de-duplicates and checks it.'
+  table_name: '{bronze_layer}_stock_movement'
+  domain: inventory
+  system: stock
+
+model:
+  fields:
+  - name: movement_id
+    type: string
+    description: Unique identifier for each stock movement event, used to track and audit individual inventory transactions.
+  - name: store_code
+    type: string
+    description: Code identifying the store or location where the stock movement occurred.
+  - name: stock_code
+    type: string
+    description: Code identifying the specific product or item involved in the movement.
+  - name: movement_ts
+    type: timestamp
+    description: Date and time the stock movement was recorded, enabling chronological tracking of inventory changes.
+  - name: movement_type
+    type: string
+    description: Category of movement sale, return or receipt, indicating why stock levels changed.
+  - name: quantity
+    type: integer
+
+source:
+  type: landing
+  path: '{landing_root}/stock_movement'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  # Incremental: the first load reads every date folder, later runs only new ones. Without it, a
+  # partitioned landing in the default full mode scans only the last 30 days (2026-12-01).
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+
+primary_key:
+- movement_id
+
+dataset: bronze_stock_movement
+
+compliance:
+  sensitivity: Internal

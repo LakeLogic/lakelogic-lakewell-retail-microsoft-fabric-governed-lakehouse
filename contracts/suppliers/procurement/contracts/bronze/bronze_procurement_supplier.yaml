@@ -1,0 +1,36 @@
+version: 1.0.0
+
+info:
+  title: Bronze — Procurement Supplier
+  target_layer: bronze
+  description: 'Procurement Supplier as landed from the procurement system: one row per source record, kept as it arrived before Silver types, de-duplicates and checks it.'
+  table_name: '{bronze_layer}_procurement_supplier'
+  domain: suppliers
+  system: procurement
+
+model:
+  fields:
+  - name: supplier_id
+    type: string
+    description: Unique identifier assigned to each supplier in the procurement system, used to track and reference supplier records across transactions.
+  - name: supplier_name
+    type: string
+
+source:
+  type: landing
+  path: '{landing_root}/supplier'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  # Incremental: the first load reads every date folder, later runs only new ones. Without it, a
+  # partitioned landing in the default full mode scans only the last 30 days (2026-12-01).
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+
+primary_key:
+- supplier_id
+
+dataset: bronze_procurement_supplier
+
+compliance:
+  sensitivity: Internal

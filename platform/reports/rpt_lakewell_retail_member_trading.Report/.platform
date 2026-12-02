@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "rpt_lakewell_retail_member_trading"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "28b5b695-400d-5a91-a6f5-15e9f769ebee"
+  }
+}

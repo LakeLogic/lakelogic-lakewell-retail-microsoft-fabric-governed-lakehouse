@@ -1,0 +1,157 @@
+version: 1.0.0
+
+info:
+  title: Gold — Fact Purchase Order Line
+  target_layer: gold
+  description: 'grain: One row per purchase order line, identified by purchase order
+    and product.'
+  table_name: '{gold_layer}_fact_purchase_order_line'
+  system: procurement
+  domain: suppliers
+
+model:
+  fields:
+  - name: po_id
+    type: string
+    required: true
+    description: Unique identifier for the purchase order, used to track and reference
+      the full order across procurement and finance systems.
+  - name: sku
+    type: string
+    required: true
+    description: The specific product being ordered, identified by its stock-keeping
+      unit code for inventory and catalogue matching.
+  - name: requested_units
+    type: integer
+    required: false
+  - name: ordered_date
+    type: date
+    required: false
+    description: The date this purchase order line was raised, providing an audit
+      trail and baseline for lead-time calculations.
+  - name: expected_date
+    type: date
+    required: false
+    description: The agreed date by which the supplier should deliver this order line,
+      used to monitor on-time delivery performance.
+  - name: supplier_sk
+    type: string
+    required: true
+    foreign_key:
+      contract: gold_dim_supplier
+      column: supplier_sk
+    description: Surrogate key of gold_dim_supplier, looked up on its business key;
+      '-1' when the dimension does not know the row.
+  - name: store_sk
+    type: string
+    required: true
+    foreign_key:
+      contract: gold_dim_store
+      column: store_sk
+    description: Surrogate key of gold_dim_store, looked up as of ordered_date; '-1'
+      when the dimension does not know the row.
+  - name: product_sk
+    type: string
+    required: true
+    foreign_key:
+      contract: gold_dim_product
+      column: product_sk
+    description: Surrogate key of gold_dim_product, looked up as of ordered_date;
+      '-1' when the dimension does not know the row.
+  - name: system
+    type: string
+    required: true
+    description: Source system this row came from
+
+dataset: gold_fact_purchase_order_line
+
+primary_key:
+- po_id
+- sku
+
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - po_id
+      - sku
+      name: po_id_sku_unique
+      category: uniqueness
+      description: No two rows share the same po_id, sku.
+  - name: supplier_sk_unknown_member_rows
+    sql: SELECT COUNT(*) FROM {dataset} WHERE supplier_sk = '-1'
+    must_be_less_than: 1
+    severity: warning
+    category: consistency
+    description: Rows whose supplier_sk fell back to the unknown member — the dimension
+      did not know them when this fact ran.
+  - name: store_sk_unknown_member_rows
+    sql: SELECT COUNT(*) FROM {dataset} WHERE store_sk = '-1'
+    must_be_less_than: 1
+    severity: warning
+    category: consistency
+    description: Rows whose store_sk fell back to the unknown member — the dimension
+      did not know them when this fact ran.
+  - name: product_sk_unknown_member_rows
+    sql: SELECT COUNT(*) FROM {dataset} WHERE product_sk = '-1'
+    must_be_less_than: 1
+    severity: warning
+    category: consistency
+    description: Rows whose product_sk fell back to the unknown member — the dimension
+      did not know them when this fact ran.
+
+transformations:
+- phase: pre
+  sql: |-
+    SELECT
+      r.po_id,
+      r.sku,
+      r.ordered_date,
+      r.expected_date,
+      r.ordered_qty AS requested_units,
+      COALESCE(d1.supplier_sk, '-1') AS supplier_sk,
+      COALESCE(d2.store_sk, '-1') AS store_sk,
+      COALESCE(d3.product_sk, '-1') AS product_sk
+    FROM source r
+    LEFT JOIN gold_dim_supplier d1
+      ON  r.supplier_id = d1.supplier_id
+    LEFT JOIN gold_dim_store d2
+      ON  r.deliver_to_store = d2.store_code
+      AND r.ordered_date >= d2.effective_from
+      AND r.ordered_date < COALESCE(d2.effective_to, CAST('9999-12-31 00:00:00' AS TIMESTAMP))
+    LEFT JOIN gold_dim_product d3
+      ON  r.sku = d3.sku
+      AND r.ordered_date >= d3.effective_from
+      AND r.ordered_date < COALESCE(d3.effective_to, CAST('9999-12-31 00:00:00' AS TIMESTAMP))
+- phase: pre
+  derive:
+    field: system
+    sql: '''procurement'''
+
+links:
+- name: gold_dim_supplier
+  type: table
+  path: table:{gold_root}.{gold_layer}_dim_supplier
+- name: gold_dim_store
+  type: table
+  path: table:`{domain_catalog_prefix}_inventory`.{gold_layer}.{gold_layer}_dim_store
+- name: gold_dim_product
+  type: table
+  path: table:`{domain_catalog_prefix}_products`.{gold_layer}.{gold_layer}_dim_product
+
+materialization:
+  strategy: append
+  fact:
+    type: transaction
+
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_procurement_purchase_order_line
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: Internal

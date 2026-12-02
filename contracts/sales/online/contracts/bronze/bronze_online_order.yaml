@@ -1,0 +1,46 @@
+version: 1.0.0
+
+info:
+  title: Bronze — Online Order
+  target_layer: bronze
+  table_name: '{bronze_layer}_online_order'
+  domain: sales
+  system: online
+
+model:
+  fields:
+  - name: order_id
+    type: string
+    description: Unique identifier for each online order, used to track and reference the order throughout its lifecycle.
+  - name: placed_at
+    type: timestamp
+    description: Date and time the customer submitted the order, used to measure order volume trends and fulfillment timelines.
+  - name: status
+    type: string
+    description: Current state of the order (pending, completed or cancelled), reflecting where it sits in the fulfillment process.
+  - name: online_customer_id
+    type: string
+    description: Identifier linking the order to a customer account in the online sales system, used to associate orders with individual buyers.
+  - name: email
+    type: string
+    pii: true
+    classification: email
+    description: Personal data (email), not masked.
+
+# Streamed: till and online events arrive as JSON Lines files, one per minute, the way a broker's storage
+# sink lands them. Auto Loader reads each new file once; every run drains what is waiting (available_now).
+source:
+  type: stream
+  path: '{landing_root}/online_order'
+  format: json
+  options:
+    kind: files
+    trigger: available_now
+
+primary_key:
+- order_id
+
+dataset: bronze_online_order
+
+compliance:
+  sensitivity: PII

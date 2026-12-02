@@ -1,0 +1,86 @@
+version: 1.0.0
+
+info:
+  title: Silver — Receiving Goods Receipt Line
+  target_layer: silver
+  table_name: '{silver_layer}_receiving_goods_receipt_line'
+  system: receiving
+  domain: suppliers
+
+model:
+  fields:
+  - name: receipt_id
+    type: string
+    required: true
+  - name: po_id
+    type: string
+    required: true
+  - name: delivery_note_no
+    type: string
+    required: false
+  - name: store_code
+    type: string
+    required: true
+  - name: sku
+    type: string
+    required: true
+  - name: received_qty
+    type: integer
+    required: true
+  - name: received_date
+    type: date
+    required: true
+
+primary_key:
+- receipt_id
+- sku
+
+quality:
+  row_rules:
+  - name: receipt_id_not_null
+    sql: receipt_id IS NOT NULL
+    category: completeness
+    description: receipt_id is always present (never null).
+  - name: po_id_not_null
+    sql: po_id IS NOT NULL
+    category: completeness
+    description: po_id is always present (never null).
+  - name: store_code_not_null
+    sql: store_code IS NOT NULL
+    category: completeness
+    description: store_code is always present (never null).
+  - name: sku_not_null
+    sql: sku IS NOT NULL
+    category: completeness
+    description: sku is always present (never null).
+  - name: received_qty_not_null
+    sql: received_qty IS NOT NULL
+    category: completeness
+    description: received_qty is always present (never null).
+  - name: received_date_not_null
+    sql: received_date IS NOT NULL
+    category: completeness
+    description: received_date is always present (never null).
+
+transformations:
+- deduplicate:
+    by:
+    - receipt_id
+    - sku
+    sort_by:
+    - received_date
+    order: desc
+
+dataset: silver_receiving_goods_receipt_line
+
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_receiving_goods_receipt_line
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: Internal

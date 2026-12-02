@@ -1,0 +1,62 @@
+/// The calendar, one row per day, from contracts/reference/internal/contracts/gold/gold_dim_date.yaml.
+table gold_dim_date
+	lineageTag: 27e0bb49-8f78-5518-81a1-32f793cd3bf6
+	dataCategory: Time
+
+	/// The day.
+	column full_date
+		dataType: dateTime
+		sourceColumn: full_date
+		summarizeBy: none
+		formatString: dd mmm yyyy
+		isKey
+
+	/// Mon to Sun.
+	column day_abbrev
+		dataType: string
+		sourceColumn: day_abbrev
+		summarizeBy: none
+		sortByColumn: iso_weekday
+
+	/// 1 = Monday, 7 = Sunday.
+	column iso_weekday
+		dataType: int64
+		sourceColumn: iso_weekday
+		summarizeBy: none
+		isHidden
+
+	/// ISO week number.
+	column iso_week
+		dataType: int64
+		sourceColumn: iso_week
+		summarizeBy: none
+
+	/// Year and month, e.g. 2026-11.
+	column year_month
+		dataType: string
+		sourceColumn: year_month
+		summarizeBy: none
+
+	/// A public holiday.
+	column is_holiday
+		dataType: boolean
+		sourceColumn: is_holiday
+		summarizeBy: none
+
+	/// The holiday's name, when there is one.
+	column holiday_name
+		dataType: string
+		sourceColumn: holiday_name
+		summarizeBy: none
+
+	partition gold_dim_date = m
+		mode: directQuery
+		source =
+				let
+					Source = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+					Catalog = Source{[Name = DatabricksCatalogPrefix & "_reference", Kind = "Database"]}[Data],
+					Schema = Catalog{[Name = "gold", Kind = "Schema"]}[Data],
+					Table = Schema{[Name = "gold_dim_date", Kind = "Table"]}[Data],
+					Result = Table.SelectColumns(Table, {"full_date", "day_abbrev", "iso_weekday", "iso_week", "year_month", "is_holiday", "holiday_name"})
+				in
+					Result

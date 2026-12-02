@@ -1,0 +1,48 @@
+version: 1.0.0
+
+info:
+  title: Bronze — Online Order Line
+  target_layer: bronze
+  description: 'Online Order Line as landed from the online system: one row per source record, kept as it arrived before Silver types, de-duplicates and checks it.'
+  table_name: '{bronze_layer}_online_order_line'
+  domain: sales
+  system: online
+
+model:
+  fields:
+  - name: order_id
+    type: string
+    description: Unique identifier for the customer order this line belongs to, used to group all items purchased in a single transaction.
+  - name: line_no
+    type: integer
+    description: Sequential position of this item within the order, distinguishing multiple products bought in the same purchase.
+  - name: sku
+    type: string
+    description: Stock-keeping unit code identifying the specific product variant ordered, linking sales activity back to the product catalog.
+  - name: qty
+    type: integer
+    description: Number of units of this product the customer ordered on this line.
+  - name: unit_price
+    type: decimal
+    description: Selling price per single unit of the product at the time the order was placed, before any discounts are applied.
+  - name: discount
+    type: decimal
+
+# Streamed: till and online events arrive as JSON Lines files, one per minute, the way a broker's storage
+# sink lands them. Auto Loader reads each new file once; every run drains what is waiting (available_now).
+source:
+  type: stream
+  path: '{landing_root}/online_order_line'
+  format: json
+  options:
+    kind: files
+    trigger: available_now
+
+primary_key:
+- order_id
+- line_no
+
+dataset: bronze_online_order_line
+
+compliance:
+  sensitivity: Internal

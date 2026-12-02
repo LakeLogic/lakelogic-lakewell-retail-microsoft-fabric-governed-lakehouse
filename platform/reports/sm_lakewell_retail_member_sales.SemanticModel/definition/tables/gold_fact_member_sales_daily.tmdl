@@ -1,0 +1,131 @@
+/// Store net sales by day, store, member bucket and staff flag, from the Gold contract
+/// contracts/sales/pos/contracts/gold/gold_fact_member_sales_daily.yaml. Thai baht, VAT excluded.
+table gold_fact_member_sales_daily
+	lineageTag: 5fa1177a-00c1-5721-a184-0c30416eb7da
+
+	/// Store net sales, staff sales excluded (the illustrative Finance definition), net of returns, VAT excluded.
+	measure 'Store Net Sales' = CALCULATE(SUM(gold_fact_member_sales_daily[net_sales_ex_vat]), gold_fact_member_sales_daily[staff_sale] = FALSE())
+		formatString: ฿#,0
+
+	/// Sales whose loyalty card resolves to a member, active, replaced or by approved mapping.
+	measure 'Matched Member Sales' = CALCULATE([Store Net Sales], gold_fact_member_sales_daily[member_bucket] = "matched_member")
+		formatString: ฿#,0
+
+	/// Sales with no card presented: a guest or a missed scan; the till does not say which.
+	measure 'No Member ID Captured Sales' = CALCULATE([Store Net Sales], gold_fact_member_sales_daily[member_bucket] = "no_member_id_captured")
+		formatString: ฿#,0
+
+	/// Sales with a card number the CRM does not know. They stay in sales and are never given to another member.
+	measure 'Unresolved Member Reference Sales' = CALCULATE([Store Net Sales], gold_fact_member_sales_daily[member_bucket] = "unresolved_member_reference")
+		formatString: ฿#,0
+
+	/// Share of store net sales linked to a member.
+	measure 'Member Match Rate' = DIVIDE([Matched Member Sales], [Store Net Sales])
+		formatString: 0.0%
+
+	/// Share of store net sales with a card the CRM does not know.
+	measure 'Unresolved Rate' = DIVIDE([Unresolved Member Reference Sales], [Store Net Sales])
+		formatString: 0.0%
+
+	/// Staff purchases, kept apart so either definition can be reported. The existing warehouse includes them.
+	measure 'Staff Sales' = CALCULATE(SUM(gold_fact_member_sales_daily[net_sales_ex_vat]), gold_fact_member_sales_daily[staff_sale] = TRUE())
+		formatString: ฿#,0
+
+	/// Check: the three buckets add back to store net sales. Always 0 unless something is wrong.
+	measure 'Bucket Check Difference' = [Store Net Sales] - ([Matched Member Sales] + [No Member ID Captured Sales] + [Unresolved Member Reference Sales])
+		formatString: ฿#,0.00
+
+	/// Store net sales on products that were on a promotion that day.
+	measure 'Sales On Offer' = CALCULATE([Store Net Sales], gold_fact_member_sales_daily[on_offer] = TRUE())
+		formatString: ฿#,0
+
+	/// Share of store net sales made on promoted products.
+	measure 'Offer Share' = DIVIDE([Sales On Offer], [Store Net Sales])
+		formatString: 0.0%
+
+	/// Promoted sales linked to a member: the part of the offer a member campaign could be measured on.
+	measure 'Offer Matched Member Sales' = CALCULATE([Matched Member Sales], gold_fact_member_sales_daily[on_offer] = TRUE())
+		formatString: ฿#,0
+
+	/// Share of promoted sales linked to a member.
+	measure 'Offer Member Match Rate' = DIVIDE([Offer Matched Member Sales], [Sales On Offer])
+		formatString: 0.0%
+
+	/// Average store net sales per trading day in the selection.
+	measure 'Average Daily Sales' = AVERAGEX(VALUES(gold_fact_member_sales_daily[sale_date]), [Store Net Sales])
+		formatString: ฿#,0
+
+	/// Trading days in the selection.
+	measure 'Trading Days' = DISTINCTCOUNT(gold_fact_member_sales_daily[sale_date])
+		formatString: 0
+
+	/// Stores in the selection that traded.
+	measure 'Stores Trading' = DISTINCTCOUNT(gold_fact_member_sales_daily[store_code])
+		formatString: 0
+
+	column sale_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		sourceColumn: sale_date
+		summarizeBy: none
+
+	column store_code
+		dataType: string
+		sourceColumn: store_code
+		summarizeBy: none
+
+	/// Product category from the product master; "Unknown product" when the till code is not in it.
+	column category
+		dataType: string
+		sourceColumn: category
+		summarizeBy: none
+
+	/// Whether the line's product was on a promotion on the sale date.
+	column on_offer
+		dataType: boolean
+		sourceColumn: on_offer
+		summarizeBy: none
+
+	column promo_id
+		dataType: string
+		sourceColumn: promo_id
+		summarizeBy: none
+
+	column member_bucket
+		dataType: string
+		sourceColumn: member_bucket
+		summarizeBy: none
+
+	column staff_sale
+		dataType: boolean
+		sourceColumn: staff_sale
+		summarizeBy: none
+
+	/// Transactions in this row. Not additive: a basket spanning two categories is counted in each.
+	column transactions
+		dataType: int64
+		sourceColumn: transactions
+		summarizeBy: none
+		isHidden
+
+	column members
+		dataType: int64
+		sourceColumn: members
+		summarizeBy: none
+
+	column net_sales_ex_vat
+		dataType: decimal
+		sourceColumn: net_sales_ex_vat
+		summarizeBy: sum
+		isHidden
+
+	partition gold_fact_member_sales_daily = m
+		mode: directQuery
+		source =
+				let
+					Source = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+					Catalog = Source{[Name = DatabricksCatalogPrefix & "_sales", Kind = "Database"]}[Data],
+					Schema = Catalog{[Name = "gold", Kind = "Schema"]}[Data],
+					Table = Schema{[Name = "gold_fact_member_sales_daily", Kind = "Table"]}[Data]
+				in
+					Table

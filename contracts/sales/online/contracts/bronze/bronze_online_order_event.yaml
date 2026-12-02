@@ -1,0 +1,43 @@
+version: 1.0.0
+
+info:
+  title: Bronze — Online Order Event
+  target_layer: bronze
+  description: 'Online Order Event as landed from the online system: one row per source record, kept as it arrived before Silver types, de-duplicates and checks it.'
+  table_name: '{bronze_layer}_online_order_event'
+  domain: sales
+  system: online
+
+model:
+  fields:
+  - name: order_id
+    type: string
+    description: Unique identifier for a customer order, used to track and link all activity related to a single purchase.
+  - name: event
+    type: string
+    description: The action or milestone that occurred on the order, an order placed, a status update or a refund.
+  - name: status
+    type: string
+    description: The current state of the order at the time of the event, reflecting where it stands in the fulfillment process.
+  - name: event_ts
+    type: timestamp
+
+# Streamed: till and online events arrive as JSON Lines files, one per minute, the way a broker's storage
+# sink lands them. Auto Loader reads each new file once; every run drains what is waiting (available_now).
+source:
+  type: stream
+  path: '{landing_root}/online_order_event'
+  format: json
+  options:
+    kind: files
+    trigger: available_now
+
+primary_key:
+- order_id
+- event
+- event_ts
+
+dataset: bronze_online_order_event
+
+compliance:
+  sensitivity: Internal

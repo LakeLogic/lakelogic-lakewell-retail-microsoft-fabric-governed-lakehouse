@@ -1,0 +1,70 @@
+version: 1.0.0
+
+info:
+  title: Gold — Dim Event Type
+  target_layer: gold
+  description: 'grain: one row per event_type'
+  table_name: '{gold_layer}_dim_event_type'
+  system: pos
+  domain: sales
+
+model:
+  fields:
+  - name: event_type_sk
+    type: string
+    required: false
+    description: 'Surrogate key: sha256 of the business key, written by the materializer;
+      ''-1'' is the unknown member.'
+  - name: event_type
+    type: string
+    required: true
+    description: Classifies the nature of the transaction, a sale or a return, to distinguish different transaction outcomes.
+  - name: system
+    type: string
+    required: true
+    description: Source system this row came from
+
+dataset: gold_dim_event_type
+
+primary_key:
+- event_type
+
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - event_type
+      name: event_type_unique
+      category: uniqueness
+      description: No two rows share the same event_type.
+
+materialization:
+  scd1:
+    surrogate_key: event_type_sk
+    surrogate_key_strategy: hash
+    unknown_member:
+      enabled: true
+      surrogate_key_value: '-1'
+
+transformations:
+- phase: pre
+  sql: |-
+    SELECT DISTINCT event_type
+    FROM source
+    WHERE event_type IS NOT NULL
+- phase: pre
+  derive:
+    field: system
+    sql: '''pos'''
+
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_pos_transaction
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: Internal

@@ -1,0 +1,108 @@
+version: 1.0.0
+
+info:
+  title: Silver — Pos Transaction
+  target_layer: silver
+  description: Cleansed and deduplicated point-of-sale transactions sourced from the
+    POS system, covering sales, refunds, and voids recorded across retail locations.
+    Each record captures when and where a transaction occurred, the payment method
+    used, and optionally links to a loyalty or membership account, with a flag to
+    identify staff discount purchases for compliance reporting. Refund and adjustment
+    records carry a reference back to the originating transaction, preserving an audit
+    trail across related events.
+  table_name: '{silver_layer}_pos_transaction'
+  system: pos
+  domain: sales
+
+model:
+  fields:
+  - name: txn_id
+    type: string
+    required: true
+    description: Unique identifier assigned to each point-of-sale transaction, used
+      to track and reference individual sales events.
+  - name: event_type
+    type: string
+    required: false
+    description: Classifies the nature of the transaction, a sale or a return, to distinguish different transaction outcomes.
+  - name: store_code
+    type: string
+    required: true
+    description: Identifies the retail location where the transaction occurred, enabling
+      store-level sales reporting and analysis.
+  - name: event_ts
+    type: timestamp
+    required: true
+    description: Date and time the transaction was recorded at the point of sale,
+      used to sequence events and support time-based reporting.
+  - name: member_ref
+    type: string
+    required: false
+    description: Links the transaction to a loyalty or membership account, allowing
+      customer purchase history to be tracked across visits.
+  - name: tender
+    type: string
+    required: false
+    description: Indicates the payment method used for the transaction, cash, card or QR payment.
+  - name: staff_sale
+    type: boolean
+    required: false
+    description: Flags whether the transaction was made by a staff member, typically
+      used to identify employee discount purchases for reporting and compliance.
+  - name: original_txn_id
+    type: string
+    required: false
+    description: References the original transaction when a refund or adjustment is
+      processed, maintaining a clear audit trail between related events.
+  - name: event_date
+    type: date
+    required: false
+    description: 'Partition column: the calendar date of `event_ts`.'
+
+primary_key:
+- txn_id
+
+quality:
+  row_rules:
+  - name: txn_id_not_null
+    sql: txn_id IS NOT NULL
+    category: completeness
+    description: txn_id is always present (never null).
+  - name: store_code_not_null
+    sql: store_code IS NOT NULL
+    category: completeness
+    description: store_code is always present (never null).
+  - name: event_ts_not_null
+    sql: event_ts IS NOT NULL
+    category: completeness
+    description: event_ts is always present (never null).
+
+transformations:
+- phase: pre
+  derive:
+    field: event_date
+    sql: CAST(event_ts AS DATE)
+- deduplicate:
+    by:
+    - txn_id
+    sort_by:
+    - event_ts
+    order: desc
+
+materialization:
+  partition_by:
+  - event_date
+
+dataset: silver_pos_transaction
+
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_pos_transaction
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: Internal

@@ -1,0 +1,46 @@
+/// The store master: the tills' stores with region and format, current version only, from
+/// contracts/inventory/masters/contracts/gold/gold_dim_store.yaml.
+table gold_dim_store
+	lineageTag: 12bff5d7-3e87-5c3c-afa0-a14712c91768
+
+	/// The till's store code (ST01 to ST12).
+	column store_code
+		dataType: string
+		sourceColumn: store_code
+		summarizeBy: none
+
+	/// The store's name.
+	column store_name
+		dataType: string
+		sourceColumn: store_name
+		summarizeBy: none
+
+	/// The region the store trades in.
+	column region
+		dataType: string
+		sourceColumn: region
+		summarizeBy: none
+
+	/// Mall, street or hypermarket.
+	column format
+		dataType: string
+		sourceColumn: format
+		summarizeBy: none
+
+	/// The day the store opened.
+	column opened_date
+		dataType: dateTime
+		sourceColumn: opened_date
+		summarizeBy: none
+		formatString: yyyy-mm-dd
+
+	partition gold_dim_store = m
+		mode: directQuery
+		source =
+				let
+					Source = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+					Catalog = Source{[Name = DatabricksCatalogPrefix & "_inventory", Kind = "Database"]}[Data],
+					// SQL, not Table.SelectRows: the boolean filter was folded as `is_current = 1`, which Databricks refuses.
+					Result = Value.NativeQuery(Catalog, "SELECT store_code, store_name, region, format, opened_date FROM gold.gold_dim_store WHERE is_current AND store_code <> 'Unknown'", null, [EnableFolding = true])
+				in
+					Result

@@ -1,0 +1,57 @@
+version: 1.0.0
+
+info:
+  title: Silver — Procurement Supplier
+  target_layer: silver
+  description: Each record represents a single supplier registered in the procurement
+    system, identified by a unique supplier identifier and their official business
+    name. Sourced from the procurement domain, the dataset serves as a reference layer
+    for linking supplier records across transactions.
+  table_name: '{silver_layer}_procurement_supplier'
+  system: procurement
+  domain: suppliers
+
+model:
+  fields:
+  - name: supplier_id
+    type: string
+    required: true
+    description: Unique identifier assigned to each supplier in the procurement system,
+      used to track and reference supplier records across transactions.
+  - name: supplier_name
+    type: string
+    required: false
+    description: The registered business name of the supplier as recorded in the procurement
+      system.
+
+primary_key:
+- supplier_id
+
+quality:
+  row_rules:
+  - name: supplier_id_not_null
+    sql: supplier_id IS NOT NULL
+    category: completeness
+    description: supplier_id is always present (never null).
+
+transformations:
+- deduplicate:
+    by:
+    - supplier_id
+    sort_by:
+    - _lakelogic_processed_at
+    order: desc
+
+dataset: silver_procurement_supplier
+
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_procurement_supplier
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: Internal

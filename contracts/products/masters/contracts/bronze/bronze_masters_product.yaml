@@ -1,0 +1,57 @@
+version: 1.0.0
+
+info:
+  title: Bronze — Masters Product
+  target_layer: bronze
+  description: 'Masters Product as landed from the masters system: one row per source record, kept as it arrived before Silver types, de-duplicates and checks it.'
+  table_name: '{bronze_layer}_masters_product'
+  domain: products
+  system: masters
+
+model:
+  fields:
+  - name: sku
+    type: string
+    description: The unique product identifier used across systems to track and reference each item in the catalogue.
+  - name: pos_code
+    type: string
+    description: The barcode or code scanned at the point of sale to ring up this product at checkout.
+  - name: stock_code
+    type: string
+    description: The warehouse reference code used to locate and manage this product in inventory.
+  - name: name_en
+    type: string
+    description: The official English product name as it appears on labels, receipts, and customer-facing materials.
+  - name: name_th
+    type: string
+    description: The official Thai-language product name used for local market display and compliance.
+  - name: brand
+    type: string
+    description: The brand or manufacturer this product belongs to, used for grouping and reporting by brand portfolio.
+  - name: category
+    type: string
+    description: The product classification (e.g. Skincare, Vitamins & Supplements) used to organise the catalogue and drive merchandising decisions.
+  - name: vat_code
+    type: string
+    description: The VAT treatment code assigned to this product, determining how tax is calculated at the point of sale.
+  - name: supplier_name
+    type: string
+
+source:
+  type: landing
+  path: '{landing_root}/product'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  # Incremental: the first load reads every date folder, later runs only new ones. Without it, a
+  # partitioned landing in the default full mode scans only the last 30 days (2026-12-01).
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+
+primary_key:
+- sku
+
+dataset: bronze_masters_product
+
+compliance:
+  sensitivity: Internal

@@ -1,0 +1,123 @@
+version: 1.0.0
+
+info:
+  title: Gold — Dim Crm Member (SCD2)
+  target_layer: gold
+  description: 'grain: one row per member record as held in the CRM'
+  table_name: '{gold_layer}_dim_crm_member'
+  system: crm
+  domain: members
+
+model:
+  fields:
+  - name: crm_member_sk
+    type: string
+    required: false
+    description: 'Surrogate key: sha256 of the business key and the version start,
+      written by the materializer; ''-1'' is the unknown member.'
+  - name: crm_member_id
+    type: string
+    required: true
+    description: Unique identifier assigned to each member in the CRM system, used
+      to track and reference member records across the platform.
+  - name: status
+    type: string
+    required: false
+    description: Current membership status (Active, Lapsed or Merged), reflecting
+      the member's standing in the CRM at the time of extraction.
+  - name: joined_date
+    type: date
+    required: false
+    description: The date the member first registered or was created in the CRM, marking
+      the start of their membership relationship.
+  - name: consent_marketing
+    type: string
+    required: false
+    description: Records whether the member has given consent to receive marketing
+      communications, as captured in the CRM at source.
+  - name: consent_profiling
+    type: string
+    required: false
+    description: Records whether the member has consented to having their data used
+      for profiling or personalisation purposes.
+  - name: consent_sharing
+    type: string
+    required: false
+    description: Records whether the member has consented to their data being shared
+      with third parties or partner organisations.
+  - name: merged_into
+    type: string
+    required: false
+    description: If this member record was identified as a duplicate and consolidated,
+      this field holds the ID of the surviving master record it was merged into.
+  - name: effective_from
+    type: timestamp
+    required: false
+    description: SCD2 effective from, written by the materializer.
+  - name: effective_to
+    type: timestamp
+    required: false
+    description: SCD2 effective to, written by the materializer.
+  - name: is_current
+    type: boolean
+    required: false
+    description: SCD2 current flag, written by the materializer.
+  - name: version_number
+    type: long
+    required: false
+    description: SCD2 version column, written by the materializer.
+  - name: system
+    type: string
+    required: true
+    description: Source system this row came from
+
+dataset: gold_dim_crm_member
+
+primary_key:
+- crm_member_id
+
+materialization:
+  strategy: scd2
+  scd2:
+    surrogate_key: crm_member_sk
+    surrogate_key_strategy: hash
+    effective_from_field: effective_from
+    effective_to_field: effective_to
+    current_flag_field: is_current
+    version_column: version_number
+    track_columns:
+    - status
+    - consent_marketing
+    - consent_profiling
+    - consent_sharing
+    unknown_member:
+      enabled: true
+      surrogate_key_value: '-1'
+
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - crm_member_id
+      - effective_from
+      name: crm_member_id_effective_from_unique
+      category: uniqueness
+      description: No two rows share the same crm_member_id, effective_from.
+
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_crm_member
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+transformations:
+- phase: pre
+  derive:
+    field: system
+    sql: '''crm'''
+
+compliance:
+  sensitivity: Internal

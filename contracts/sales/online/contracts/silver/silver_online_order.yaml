@@ -1,0 +1,83 @@
+version: 1.0.0
+
+info:
+  title: Silver — Online Order
+  target_layer: silver
+  description: Sourced from the online sales system, this dataset holds one cleansed
+    record per online order, capturing when each order was placed, its current fulfillment
+    status (pending, completed or cancelled), and the customer account it belongs
+    to. It includes the customer's email address as unmasked personal data, which
+    must be handled in accordance with the organisation's data privacy policy.
+  table_name: '{silver_layer}_online_order'
+  system: online
+  domain: sales
+
+model:
+  fields:
+  - name: order_id
+    type: string
+    required: true
+    description: Unique identifier for each online order, used to track and reference
+      the order throughout its lifecycle.
+  - name: placed_at
+    type: timestamp
+    required: true
+    description: Date and time the customer submitted the order, used to measure order
+      volume trends and fulfillment timelines.
+  - name: status
+    type: string
+    required: true
+    description: Current state of the order (pending, completed or cancelled), reflecting
+      where it sits in the fulfillment process.
+  - name: online_customer_id
+    type: string
+    required: false
+    description: Identifier linking the order to a customer account in the online
+      sales system, used to associate orders with individual buyers.
+  - name: email
+    type: string
+    required: false
+    pii: true
+    classification: email
+    description: Customer email address captured at time of order. Contains personal
+      data — not masked at this tier; handle in accordance with data privacy policy.
+
+primary_key:
+- order_id
+
+quality:
+  row_rules:
+  - name: order_id_not_null
+    sql: order_id IS NOT NULL
+    category: completeness
+    description: order_id is always present (never null).
+  - name: placed_at_not_null
+    sql: placed_at IS NOT NULL
+    category: completeness
+    description: placed_at is always present (never null).
+  - name: status_not_null
+    sql: status IS NOT NULL
+    category: completeness
+    description: status is always present (never null).
+
+transformations:
+- deduplicate:
+    by:
+    - order_id
+    sort_by:
+    - placed_at
+    order: desc
+
+dataset: silver_online_order
+
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_online_order
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: PII

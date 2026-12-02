@@ -1,0 +1,118 @@
+version: 1.0.0
+
+info:
+  title: Gold — Fact Delivery Note Line
+  target_layer: gold
+  description: 'grain: one row per delivery note line'
+  table_name: '{gold_layer}_fact_delivery_note_line'
+  system: documents
+  domain: suppliers
+
+model:
+  fields:
+  - name: delivery_note_no
+    type: string
+    required: true
+  - name: sku
+    type: string
+    required: true
+  - name: delivered_qty
+    type: integer
+    required: false
+    description: 'Measure candidate: sum of ''delivered_qty'' (needs confirmation).'
+  - name: po_id
+    type: string
+    required: false
+  - name: supplier_name
+    type: string
+    required: false
+  - name: delivered_to
+    type: string
+    required: false
+  - name: delivery_date
+    type: date
+    required: false
+  - name: product_sk
+    type: string
+    required: true
+    foreign_key:
+      contract: gold_dim_product
+      column: product_sk
+    description: Surrogate key of gold_dim_product, looked up as of delivery_date;
+      '-1' when the dimension does not know the row.
+  - name: system
+    type: string
+    required: true
+    description: Source system this row came from
+
+dataset: gold_fact_delivery_note_line
+
+primary_key:
+- delivery_note_no
+- sku
+
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - delivery_note_no
+      - sku
+      name: delivery_note_no_sku_unique
+      category: uniqueness
+      description: No two rows share the same delivery_note_no, sku.
+  - name: product_sk_unknown_member_rows
+    sql: SELECT COUNT(*) FROM {dataset} WHERE product_sk = '-1'
+    must_be_less_than: 1
+    severity: warning
+    category: consistency
+    description: Rows whose product_sk fell back to the unknown member — the dimension
+      did not know them when this fact ran.
+
+transformations:
+- phase: pre
+  sql: |-
+    SELECT
+      r.delivery_note_no,
+      r.sku,
+      r.po_id,
+      r.supplier_name,
+      r.delivered_to,
+      r.delivery_date,
+      r.delivered_qty AS delivered_qty,
+      COALESCE(d1.product_sk, '-1') AS product_sk
+    FROM source r
+    LEFT JOIN gold_dim_product d1
+      ON  r.sku = d1.sku
+      AND r.delivery_date >= d1.effective_from
+      AND r.delivery_date < COALESCE(d1.effective_to, CAST('9999-12-31 00:00:00' AS TIMESTAMP))
+- phase: pre
+  derive:
+    field: system
+    sql: '''documents'''
+
+links:
+- name: gold_dim_product
+  type: table
+  path: table:`{domain_catalog_prefix}_products`.{gold_layer}.{gold_layer}_dim_product
+
+materialization:
+  strategy: append
+  fact:
+    type: transaction
+
+metrics:
+- name: Delivered qty
+  expression: SUM(delivered_qty)
+  additivity: additive
+
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_documents_delivery_note_line
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: Internal

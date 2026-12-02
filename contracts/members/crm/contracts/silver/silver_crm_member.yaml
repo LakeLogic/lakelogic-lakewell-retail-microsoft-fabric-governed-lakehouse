@@ -1,0 +1,106 @@
+version: 1.0.0
+
+info:
+  title: Silver — Crm Member
+  target_layer: silver
+  description: Sourced from the CRM system, this dataset holds one cleansed record
+    per member, capturing personal details — full legal name, email address, and phone
+    number (all classified as PII) — alongside membership status and the date the
+    member first joined. It records each member's consent positions across marketing
+    communications, profiling, and third-party data sharing as captured at source,
+    providing the consent audit trail needed for privacy compliance.
+  table_name: '{silver_layer}_crm_member'
+  system: crm
+  domain: members
+
+model:
+  fields:
+  - name: crm_member_id
+    type: string
+    required: true
+    description: Unique identifier assigned to each member in the CRM system, used
+      to track and reference member records across the platform.
+  - name: full_name
+    type: string
+    required: false
+    pii: true
+    classification: person_name
+    description: The member's full legal name as recorded in the CRM. Personal data
+      — handle in accordance with data privacy policy.
+  - name: email
+    type: string
+    required: false
+    pii: true
+    classification: email
+    description: Primary email address on file for the member, used for communications
+      and account identification. Personal data — handle in accordance with data privacy
+      policy.
+  - name: phone
+    type: string
+    required: false
+    pii: true
+    classification: phone
+    description: Member's contact phone number as stored in the CRM. Personal data
+      — handle in accordance with data privacy policy.
+  - name: status
+    type: string
+    required: false
+    description: Current membership status (Active, Lapsed or Merged), reflecting
+      the member's standing in the CRM at the time of extraction.
+  - name: joined_date
+    type: date
+    required: false
+    description: The date the member first registered or was created in the CRM, marking
+      the start of their membership relationship.
+  - name: consent_marketing
+    type: string
+    required: false
+    description: Records whether the member has given consent to receive marketing
+      communications, as captured in the CRM at source.
+  - name: consent_profiling
+    type: string
+    required: false
+    description: Records whether the member has consented to having their data used
+      for profiling or personalisation purposes.
+  - name: consent_sharing
+    type: string
+    required: false
+    description: Records whether the member has consented to their data being shared
+      with third parties or partner organisations.
+  - name: merged_into
+    type: string
+    required: false
+    description: If this member record was identified as a duplicate and consolidated,
+      this field holds the ID of the surviving master record it was merged into.
+
+primary_key:
+- crm_member_id
+
+quality:
+  row_rules:
+  - name: crm_member_id_not_null
+    sql: crm_member_id IS NOT NULL
+    category: completeness
+    description: crm_member_id is always present (never null).
+
+transformations:
+- deduplicate:
+    by:
+    - crm_member_id
+    sort_by:
+    - _lakelogic_processed_at
+    order: desc
+
+dataset: silver_crm_member
+
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_crm_member
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: PII

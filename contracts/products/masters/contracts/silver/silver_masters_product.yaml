@@ -1,0 +1,95 @@
+version: 1.0.0
+
+info:
+  title: Silver — Masters Product
+  target_layer: silver
+  description: Sourced from the Masters system and cleaned to silver standard, this
+    dataset holds the authoritative product reference catalogue used to identify and
+    describe every item the business sells or stocks. Each record carries the identifiers
+    that link a product across retail, warehouse, and procurement systems — including
+    the point-of-sale scan code, warehouse stock reference, English and Thai display
+    names, brand, merchandise category, and the VAT treatment code that governs how
+    tax is applied at checkout.
+  table_name: '{silver_layer}_masters_product'
+  system: masters
+  domain: products
+
+model:
+  fields:
+  - name: sku
+    type: string
+    required: true
+    description: The unique product identifier used across systems to track and reference
+      each item in the catalogue.
+  - name: pos_code
+    type: string
+    required: false
+    description: The barcode or code scanned at the point of sale to ring up this
+      product at checkout.
+  - name: stock_code
+    type: string
+    required: false
+    description: The warehouse reference code used to locate and manage this product
+      in inventory.
+  - name: name_en
+    type: string
+    required: false
+    description: The official English product name as it appears on labels, receipts,
+      and customer-facing materials.
+  - name: name_th
+    type: string
+    required: false
+    description: The official Thai-language product name used for local market display
+      and compliance.
+  - name: brand
+    type: string
+    required: false
+    description: The brand or manufacturer this product belongs to, used for grouping
+      and reporting by brand portfolio.
+  - name: category
+    type: string
+    required: false
+    description: The product classification (e.g. Skincare, Vitamins & Supplements) used to organise
+      the catalogue and drive merchandising decisions.
+  - name: vat_code
+    type: string
+    required: false
+    description: The VAT treatment code assigned to this product, determining how
+      tax is calculated at the point of sale.
+  - name: supplier_name
+    type: string
+    required: false
+    description: The name of the supplier or vendor who provides this product, used
+      for procurement and traceability.
+
+primary_key:
+- sku
+
+quality:
+  row_rules:
+  - name: sku_not_null
+    sql: sku IS NOT NULL
+    category: completeness
+    description: sku is always present (never null).
+
+transformations:
+- deduplicate:
+    by:
+    - sku
+    sort_by:
+    - _lakelogic_processed_at
+    order: desc
+
+dataset: silver_masters_product
+
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_masters_product
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: Internal

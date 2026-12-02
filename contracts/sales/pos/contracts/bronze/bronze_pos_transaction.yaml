@@ -1,0 +1,53 @@
+version: 1.0.0
+
+info:
+  title: Bronze — Pos Transaction
+  target_layer: bronze
+  description: 'Pos Transaction as landed from the pos system: one row per source record, kept as it arrived before Silver types, de-duplicates and checks it.'
+  table_name: '{bronze_layer}_pos_transaction'
+  domain: sales
+  system: pos
+
+model:
+  fields:
+  - name: txn_id
+    type: string
+    description: Unique identifier assigned to each point-of-sale transaction, used to track and reference individual sales events.
+  - name: event_type
+    type: string
+    description: Classifies the nature of the transaction, a sale or a return, to distinguish different transaction outcomes.
+  - name: store_code
+    type: string
+    description: Identifies the retail location where the transaction occurred, enabling store-level sales reporting and analysis.
+  - name: event_ts
+    type: timestamp
+    description: Date and time the transaction was recorded at the point of sale, used to sequence events and support time-based reporting.
+  - name: member_ref
+    type: string
+    description: Links the transaction to a loyalty or membership account, allowing customer purchase history to be tracked across visits.
+  - name: tender
+    type: string
+    description: Indicates the payment method used for the transaction, cash, card or QR payment.
+  - name: staff_sale
+    type: boolean
+    description: Flags whether the transaction was made by a staff member, typically used to identify employee discount purchases for reporting and compliance.
+  - name: original_txn_id
+    type: string
+
+# Streamed: till and online events arrive as JSON Lines files, one per minute, the way a broker's storage
+# sink lands them. Auto Loader reads each new file once; every run drains what is waiting (available_now).
+source:
+  type: stream
+  path: '{landing_root}/pos_transaction'
+  format: ndjson
+  options:
+    kind: files
+    trigger: available_now
+
+primary_key:
+- txn_id
+
+dataset: bronze_pos_transaction
+
+compliance:
+  sensitivity: Internal

@@ -1,0 +1,113 @@
+version: 1.0.0
+
+info:
+  title: Gold — Fact Online Order Line
+  target_layer: gold
+  description: 'grain: One row per order line.'
+  table_name: '{gold_layer}_fact_online_order_line'
+  system: online
+  domain: sales
+
+model:
+  fields:
+  - name: order_id
+    type: string
+    required: true
+    description: Unique identifier for the customer order this line belongs to, used
+      to group all items purchased in a single transaction.
+  - name: line_no
+    type: integer
+    required: true
+    description: Sequential position of this item within the order, distinguishing
+      multiple products bought in the same purchase.
+  - name: units_sold
+    type: integer
+    required: false
+  - name: average_unit_price
+    type: float
+    required: false
+  - name: average_discount
+    type: float
+    required: false
+  - name: product_sk
+    type: string
+    required: true
+    foreign_key:
+      contract: gold_dim_product
+      column: product_sk
+    description: Surrogate key of gold_dim_product, looked up at its current version;
+      '-1' when the dimension does not know the row.
+  - name: system
+    type: string
+    required: true
+    description: Source system this row came from
+
+dataset: gold_fact_online_order_line
+
+primary_key:
+- order_id
+- line_no
+
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - order_id
+      - line_no
+      name: order_id_line_no_unique
+      category: uniqueness
+      description: No two rows share the same order_id, line_no.
+  - name: product_sk_unknown_member_rows
+    sql: SELECT COUNT(*) FROM {dataset} WHERE product_sk = '-1'
+    must_be_less_than: 1
+    severity: warning
+    category: consistency
+    description: Rows whose product_sk fell back to the unknown member — the dimension
+      did not know them when this fact ran.
+
+transformations:
+- phase: pre
+  sql: |-
+    SELECT
+      r.order_id,
+      r.line_no,
+      r.qty AS units_sold,
+      r.unit_price AS average_unit_price,
+      r.discount AS average_discount,
+      COALESCE(d1.product_sk, '-1') AS product_sk
+    FROM source r
+    LEFT JOIN silver_online_order p1
+      ON  r.order_id = p1.order_id
+    LEFT JOIN gold_dim_product d1
+      ON  r.sku = d1.sku
+      AND p1.placed_at >= d1.effective_from
+      AND p1.placed_at < COALESCE(d1.effective_to, CAST('9999-12-31 00:00:00' AS TIMESTAMP))
+- phase: pre
+  derive:
+    field: system
+    sql: '''online'''
+
+links:
+- name: silver_online_order
+  type: table
+  path: table:{silver_root}.{silver_layer}_online_order
+- name: gold_dim_product
+  type: table
+  path: table:`{domain_catalog_prefix}_products`.{gold_layer}.{gold_layer}_dim_product
+
+materialization:
+  strategy: append
+  fact:
+    type: transaction
+
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_online_order_line
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: Internal

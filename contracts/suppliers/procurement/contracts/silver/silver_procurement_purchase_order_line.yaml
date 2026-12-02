@@ -1,0 +1,103 @@
+version: 1.0.0
+
+info:
+  title: Silver — Procurement Purchase Order Line
+  target_layer: silver
+  description: Each record captures a single line on a purchase order raised within
+    the procurement system, recording which supplier is fulfilling the line, which
+    store the goods should be delivered to, and the specific product SKU being ordered.
+    It holds the quantity requested alongside the dates the order was raised and the
+    expected delivery, supporting lead-time analysis and on-time delivery monitoring.
+    Supplier and purchase order identifiers link each line outward to supplier master
+    data and to the broader order across procurement and finance systems.
+  table_name: '{silver_layer}_procurement_purchase_order_line'
+  system: procurement
+  domain: suppliers
+
+model:
+  fields:
+  - name: po_id
+    type: string
+    required: true
+    description: Unique identifier for the purchase order, used to track and reference
+      the full order across procurement and finance systems.
+  - name: supplier_id
+    type: string
+    required: true
+    description: Identifies the supplier fulfilling this order line, linking back
+      to the supplier master for contact and performance details.
+  - name: deliver_to_store
+    type: string
+    required: true
+    description: The store or location designated to receive this shipment, used for
+      routing and inventory planning.
+  - name: sku
+    type: string
+    required: true
+    description: The specific product being ordered, identified by its stock-keeping
+      unit code for inventory and catalogue matching.
+  - name: ordered_qty
+    type: integer
+    required: true
+    description: The number of units requested from the supplier on this order line,
+      used for demand planning and receipt reconciliation.
+  - name: expected_date
+    type: date
+    required: false
+    description: The agreed date by which the supplier should deliver this order line,
+      used to monitor on-time delivery performance.
+  - name: ordered_date
+    type: date
+    required: false
+    description: The date this purchase order line was raised, providing an audit
+      trail and baseline for lead-time calculations.
+
+primary_key:
+- po_id
+- sku
+
+quality:
+  row_rules:
+  - name: po_id_not_null
+    sql: po_id IS NOT NULL
+    category: completeness
+    description: po_id is always present (never null).
+  - name: supplier_id_not_null
+    sql: supplier_id IS NOT NULL
+    category: completeness
+    description: supplier_id is always present (never null).
+  - name: deliver_to_store_not_null
+    sql: deliver_to_store IS NOT NULL
+    category: completeness
+    description: deliver_to_store is always present (never null).
+  - name: sku_not_null
+    sql: sku IS NOT NULL
+    category: completeness
+    description: sku is always present (never null).
+  - name: ordered_qty_not_null
+    sql: ordered_qty IS NOT NULL
+    category: completeness
+    description: ordered_qty is always present (never null).
+
+transformations:
+- deduplicate:
+    by:
+    - po_id
+    - sku
+    sort_by:
+    - _lakelogic_processed_at
+    order: desc
+
+dataset: silver_procurement_purchase_order_line
+
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_procurement_purchase_order_line
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: Internal

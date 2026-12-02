@@ -1,0 +1,101 @@
+version: 1.0.0
+
+info:
+  title: Silver — Pos Transaction Line
+  target_layer: silver
+  description: Each record captures a single line item from a point-of-sale transaction,
+    sourced from the POS system, recording the till or checkout terminal where the
+    sale occurred alongside the quantity of units sold and the unit price at the moment
+    of sale. Promotional or manual discounts applied to the line are also held, allowing
+    the full financial detail of each item purchased to be reconstructed. Multiple
+    lines are tied together into a single sale via a shared transaction identifier,
+    with the sequential line number distinguishing each product within that sale.
+  table_name: '{silver_layer}_pos_transaction_line'
+  system: pos
+  domain: sales
+
+model:
+  fields:
+  - name: txn_id
+    type: string
+    required: true
+    description: Unique identifier for the point-of-sale transaction this line belongs
+      to, used to group all items purchased in a single sale.
+  - name: line_no
+    type: integer
+    required: true
+    description: Sequential position of this item within the transaction, distinguishing
+      multiple products bought in the same sale.
+  - name: pos_code
+    type: string
+    required: true
+    description: Code identifying the specific till or checkout terminal where the
+      sale was recorded.
+  - name: qty
+    type: integer
+    required: true
+    description: Number of units of this product sold in the transaction line.
+  - name: unit_price
+    type: float
+    required: true
+    description: Selling price of a single unit of the product at the time of sale,
+      before any discounts.
+  - name: discount
+    type: decimal
+    required: true
+    description: Reduction applied to the line total, representing promotional or
+      manual price adjustments given to the customer.
+
+primary_key:
+- txn_id
+- line_no
+
+quality:
+  row_rules:
+  - name: txn_id_not_null
+    sql: txn_id IS NOT NULL
+    category: completeness
+    description: txn_id is always present (never null).
+  - name: line_no_not_null
+    sql: line_no IS NOT NULL
+    category: completeness
+    description: line_no is always present (never null).
+  - name: pos_code_not_null
+    sql: pos_code IS NOT NULL
+    category: completeness
+    description: pos_code is always present (never null).
+  - name: qty_not_null
+    sql: qty IS NOT NULL
+    category: completeness
+    description: qty is always present (never null).
+  - name: unit_price_not_null
+    sql: unit_price IS NOT NULL
+    category: completeness
+    description: unit_price is always present (never null).
+  - name: discount_not_null
+    sql: discount IS NOT NULL
+    category: completeness
+    description: discount is always present (never null).
+
+transformations:
+- deduplicate:
+    by:
+    - txn_id
+    - line_no
+    sort_by:
+    - _lakelogic_processed_at
+    order: desc
+
+dataset: silver_pos_transaction_line
+
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_pos_transaction_line
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: Internal

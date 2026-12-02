@@ -1,0 +1,22 @@
+{
+  "_note": "Generated from the project's deployment target in LakeLogic Deliver. Secrets are referenced by name only.",
+  "environments": {
+    "dev": {
+      "catalog_layout": "per_domain",
+      "compute": null,
+      "container": "lakewell_retail_dev",
+      "engine_version": "2.9.1",
+      "engine_wheel": "",
+      "landing_root": "abfss://lakewell_retail_dev@onelake.dfs.fabric.microsoft.com/lakewell_retail_{domain}.Lakehouse/Files/landing/{system}",
+      "log_root": "/lakehouse/default/Files/lakelogic_logs",
+      "project_root": "lakewell_retail_dev",
+      "secret_name": null,
+      "secret_scope": null
+    }
+  },
+  "platform": "fabric",
+  "unset_environments": [
+    "staging",
+    "prod"
+  ]
+}

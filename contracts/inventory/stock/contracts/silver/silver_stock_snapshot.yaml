@@ -1,0 +1,91 @@
+version: 1.0.0
+
+info:
+  title: Silver — Stock Snapshot
+  target_layer: silver
+  description: Point-in-time inventory snapshots drawn from the stock system, capturing
+    how many units of each product SKU were physically on hand at each retail location
+    on a given date. Every record is anchored to a store, a product code, and a snapshot
+    date, all of which are guaranteed to be present, alongside the unit count that
+    drives replenishment and availability reporting. No personal data is held; the
+    content is purely operational reference and quantity measures across the store
+    estate.
+  table_name: '{silver_layer}_stock_snapshot'
+  system: stock
+  domain: inventory
+
+model:
+  fields:
+  - name: store_code
+    type: string
+    required: true
+    description: Unique identifier for the retail location where stock is held. Used
+      to track inventory levels across different stores.
+  - name: stock_code
+    type: string
+    required: true
+    description: Unique identifier for a product or SKU in the inventory system. Links
+      stock records to product details and pricing information.
+  - name: snapshot_date
+    type: date
+    required: true
+    description: The date on which the stock levels were recorded. Enables point-in-time
+      inventory reporting and trend analysis.
+  - name: on_hand
+    type: integer
+    required: true
+    description: The number of units physically available at the store on the snapshot
+      date. A key measure for replenishment decisions and stock availability reporting.
+
+primary_key:
+- store_code
+- stock_code
+- snapshot_date
+
+quality:
+  row_rules:
+  - name: store_code_not_null
+    sql: store_code IS NOT NULL
+    category: completeness
+    description: store_code is always present (never null).
+  - name: stock_code_not_null
+    sql: stock_code IS NOT NULL
+    category: completeness
+    description: stock_code is always present (never null).
+  - name: snapshot_date_not_null
+    sql: snapshot_date IS NOT NULL
+    category: completeness
+    description: snapshot_date is always present (never null).
+  - name: on_hand_not_null
+    sql: on_hand IS NOT NULL
+    category: completeness
+    description: on_hand is always present (never null).
+  - name: snapshot_date_not_in_future
+    sql: snapshot_date <= CURRENT_DATE
+    category: validity
+    description: A stock count cannot be dated after today. A Buddhist-era year (2569 for 2026)
+      is quarantined with this reason instead of reaching Gold as a date 543 years ahead.
+
+transformations:
+- deduplicate:
+    by:
+    - store_code
+    - stock_code
+    - snapshot_date
+    sort_by:
+    - _lakelogic_processed_at
+    order: desc
+
+dataset: silver_stock_snapshot
+
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_stock_snapshot
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: Internal

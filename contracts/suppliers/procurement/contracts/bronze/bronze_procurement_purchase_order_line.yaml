@@ -1,0 +1,52 @@
+version: 1.0.0
+
+info:
+  title: Bronze — Procurement Purchase Order Line
+  target_layer: bronze
+  description: 'Procurement Purchase Order Line as landed from the procurement system: one row per source record, kept as it arrived before Silver types, de-duplicates and checks it.'
+  table_name: '{bronze_layer}_procurement_purchase_order_line'
+  domain: suppliers
+  system: procurement
+
+model:
+  fields:
+  - name: po_id
+    type: string
+    description: Unique identifier for the purchase order, used to track and reference the full order across procurement and finance systems.
+  - name: supplier_id
+    type: string
+    description: Identifies the supplier fulfilling this order line, linking back to the supplier master for contact and performance details.
+  - name: deliver_to_store
+    type: string
+    description: The store or location designated to receive this shipment, used for routing and inventory planning.
+  - name: sku
+    type: string
+    description: The specific product being ordered, identified by its stock-keeping unit code for inventory and catalogue matching.
+  - name: ordered_qty
+    type: integer
+    description: The number of units requested from the supplier on this order line, used for demand planning and receipt reconciliation.
+  - name: expected_date
+    type: date
+    description: The agreed date by which the supplier should deliver this order line, used to monitor on-time delivery performance.
+  - name: ordered_date
+    type: date
+
+source:
+  type: landing
+  path: '{landing_root}/purchase_order_line'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  # Incremental: the first load reads every date folder, later runs only new ones. Without it, a
+  # partitioned landing in the default full mode scans only the last 30 days (2026-12-01).
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+
+primary_key:
+- po_id
+- sku
+
+dataset: bronze_procurement_purchase_order_line
+
+compliance:
+  sensitivity: Internal

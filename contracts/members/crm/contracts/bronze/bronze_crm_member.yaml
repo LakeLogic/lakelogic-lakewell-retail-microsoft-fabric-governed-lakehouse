@@ -1,0 +1,65 @@
+version: 1.0.0
+
+info:
+  title: Bronze — Crm Member
+  target_layer: bronze
+  table_name: '{bronze_layer}_crm_member'
+  domain: members
+  system: crm
+
+model:
+  fields:
+  - name: crm_member_id
+    type: string
+    description: Unique identifier assigned to each member in the CRM system, used to track and reference member records across the platform.
+  - name: full_name
+    type: string
+    pii: true
+    classification: person_name
+    description: Personal data (person_name), not masked.
+  - name: email
+    type: string
+    pii: true
+    classification: email
+    description: Personal data (email), not masked.
+  - name: phone
+    type: string
+    pii: true
+    classification: phone
+    description: Personal data (phone), not masked.
+  - name: status
+    type: string
+    description: Current membership status (Active, Lapsed or Merged), reflecting the member's standing in the CRM at the time of extraction.
+  - name: joined_date
+    type: date
+    description: The date the member first registered or was created in the CRM, marking the start of their membership relationship.
+  - name: consent_marketing
+    type: string
+    description: Records whether the member has given consent to receive marketing communications, as captured in the CRM at source.
+  - name: consent_profiling
+    type: string
+    description: Records whether the member has consented to having their data used for profiling or personalisation purposes.
+  - name: consent_sharing
+    type: string
+    description: Records whether the member has consented to their data being shared with third parties or partner organisations.
+  - name: merged_into
+    type: string
+
+source:
+  type: landing
+  path: '{landing_root}/crm_member'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  # Incremental: the first load reads every date folder, later runs only new ones. Without it, a
+  # partitioned landing in the default full mode scans only the last 30 days (2026-12-01).
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+
+primary_key:
+- crm_member_id
+
+dataset: bronze_crm_member
+
+compliance:
+  sensitivity: PII

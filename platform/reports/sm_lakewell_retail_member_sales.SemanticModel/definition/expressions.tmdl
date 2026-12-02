@@ -1,0 +1,11 @@
+expression DatabricksHost = "LAKELOGIC_DATABRICKS_HOST" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: f2018e0e-8946-53bb-8d7d-0da815adabbf
+	annotation PBI_ResultType = Text
+
+expression DatabricksHttpPath = "LAKELOGIC_DATABRICKS_HTTP_PATH" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: b0a25e6f-39a9-5e10-a69b-8b975b30c33e
+	annotation PBI_ResultType = Text
+
+expression DatabricksCatalogPrefix = "lakewell_retail_dev" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 8135d0de-a8c4-577f-adec-e0c8ca9773a5
+	annotation PBI_ResultType = Text

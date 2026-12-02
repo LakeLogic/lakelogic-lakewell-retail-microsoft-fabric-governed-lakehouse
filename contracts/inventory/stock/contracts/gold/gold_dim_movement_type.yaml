@@ -1,0 +1,71 @@
+version: 1.0.0
+
+info:
+  title: Gold — Dim Movement Type
+  target_layer: gold
+  description: 'grain: one row per movement_type'
+  table_name: '{gold_layer}_dim_movement_type'
+  system: stock
+  domain: inventory
+
+model:
+  fields:
+  - name: movement_type_sk
+    type: string
+    required: false
+    description: 'Surrogate key: sha256 of the business key, written by the materializer;
+      ''-1'' is the unknown member.'
+  - name: movement_type
+    type: string
+    required: true
+    description: Category of movement sale, return or receipt,
+      indicating why stock levels changed.
+  - name: system
+    type: string
+    required: true
+    description: Source system this row came from
+
+dataset: gold_dim_movement_type
+
+primary_key:
+- movement_type
+
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - movement_type
+      name: movement_type_unique
+      category: uniqueness
+      description: No two rows share the same movement_type.
+
+materialization:
+  scd1:
+    surrogate_key: movement_type_sk
+    surrogate_key_strategy: hash
+    unknown_member:
+      enabled: true
+      surrogate_key_value: '-1'
+
+transformations:
+- phase: pre
+  sql: |-
+    SELECT DISTINCT movement_type
+    FROM source
+    WHERE movement_type IS NOT NULL
+- phase: pre
+  derive:
+    field: system
+    sql: '''stock'''
+
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_stock_movement
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: Internal

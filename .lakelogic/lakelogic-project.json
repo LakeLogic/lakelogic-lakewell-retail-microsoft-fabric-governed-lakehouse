@@ -1,0 +1,33 @@
+{
+  "approval_seal": "sha256:458686e33348a10e5598603e32d6ad48cd45da5c4c2d47e9311219748d9d0ebd",
+  "deployment_targets": {
+    "environments": {
+      "dev": {
+        "catalog_layout": "per_domain",
+        "compute": "serverless",
+        "container": "lakewell_retail_dev",
+        "engine_version": "2.8.2",
+        "engine_wheel": null,
+        "landing_root": "/Volumes/lakewell_retail_dev_{domain}/files/landing/{system}",
+        "log_root": "/Volumes/lakewell_retail_dev_{domain}/files/lakelogic_logs",
+        "project_root": "/Workspace/Shared/lakewell-retail/dev",
+        "secret_name": null,
+        "secret_scope": null
+      }
+    },
+    "platform": "databricks",
+    "unset_environments": [
+      "staging",
+      "prod"
+    ]
+  },
+  "design_snapshot_id": "snap-9023f849ea0e438c",
+  "engine_version": "2.8.2",
+  "kind": "lakelogic-project-download",
+  "platform": "databricks",
+  "project_file_count": 115,
+  "project_name": "LakeWell-Retail blueprint (synthetic)",
+  "revision_hash": "chv1:76c639ba4fa0c47f0dc3d38d0d252a5a83e25bf1be192620b7643c79314e0c92",
+  "saas_version": "0.1.0",
+  "statement": "downloaded \u2014 not delivered; not tracked as a delivery"
+}

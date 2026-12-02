@@ -1,0 +1,106 @@
+version: 1.0.0
+
+info:
+  title: Gold — Fact Pos Transaction Line
+  target_layer: gold
+  description: 'grain: One row per item line on a point-of-sale transaction.'
+  table_name: '{gold_layer}_fact_pos_transaction_line'
+  system: pos
+  domain: sales
+
+model:
+  fields:
+  - name: txn_id
+    type: string
+    required: true
+    description: Unique identifier for the point-of-sale transaction this line belongs
+      to, used to group all items purchased in a single sale.
+  - name: line_no
+    type: integer
+    required: true
+    description: Sequential position of this item within the transaction, distinguishing
+      multiple products bought in the same sale.
+  - name: units_sold
+    type: integer
+    required: false
+  - name: avg_unit_price
+    type: float
+    required: false
+  - name: total_discount
+    type: decimal
+    required: false
+  - name: pos_code_sk
+    type: string
+    required: true
+    foreign_key:
+      contract: gold_pos_dim_pos_code
+      column: pos_code_sk
+    description: Surrogate key of gold_pos_dim_pos_code, looked up on its business
+      key; '-1' when the dimension does not know the row.
+  - name: system
+    type: string
+    required: true
+    description: Source system this row came from
+
+dataset: gold_fact_pos_transaction_line
+
+primary_key:
+- txn_id
+- line_no
+
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - txn_id
+      - line_no
+      name: txn_id_line_no_unique
+      category: uniqueness
+      description: No two rows share the same txn_id, line_no.
+  - name: pos_code_sk_unknown_member_rows
+    sql: SELECT COUNT(*) FROM {dataset} WHERE pos_code_sk = '-1'
+    must_be_less_than: 1
+    severity: warning
+    category: consistency
+    description: Rows whose pos_code_sk fell back to the unknown member — the dimension
+      did not know them when this fact ran.
+
+transformations:
+- phase: pre
+  sql: |-
+    SELECT
+      r.txn_id,
+      r.line_no,
+      r.qty AS units_sold,
+      r.unit_price AS avg_unit_price,
+      r.discount AS total_discount,
+      COALESCE(d1.pos_code_sk, '-1') AS pos_code_sk
+    FROM source r
+    LEFT JOIN gold_pos_dim_pos_code d1
+      ON  r.pos_code = d1.pos_code
+- phase: pre
+  derive:
+    field: system
+    sql: '''pos'''
+
+links:
+- name: gold_pos_dim_pos_code
+  type: table
+  path: table:{gold_root}.{gold_layer}_pos_dim_pos_code
+
+materialization:
+  strategy: append
+  fact:
+    type: transaction
+
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_pos_transaction_line
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: Internal

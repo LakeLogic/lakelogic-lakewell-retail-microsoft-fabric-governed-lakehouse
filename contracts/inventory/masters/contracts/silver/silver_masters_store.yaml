@@ -1,0 +1,79 @@
+version: 1.0.0
+
+info:
+  title: Silver — Masters Store
+  target_layer: silver
+  description: A curated reference dataset sourced from the masters system that holds
+    one record per physical retail location, capturing each store's trading name,
+    the geographic region it belongs to, its retail format, and the date it first
+    opened for trading. It serves as the authoritative lookup for store attributes,
+    allowing inventory and sales data across the business to be resolved back to a
+    specific location. Store maturity calculations and like-for-like performance comparisons
+    both depend on the opening date held here.
+  table_name: '{silver_layer}_masters_store'
+  system: masters
+  domain: inventory
+
+model:
+  fields:
+  - name: store_code
+    type: string
+    required: true
+    description: Unique identifier assigned to each store, used to link inventory
+      and sales data back to a specific location.
+  - name: store_name
+    type: string
+    required: false
+    description: The trading name of the store as it appears in reports and customer-facing
+      materials.
+  - name: region
+    type: string
+    required: false
+    description: The geographic region the store belongs to, used to group and compare
+      performance across territories.
+  - name: format
+    type: string
+    required: false
+    description: The store's retail format (Mall, Street or Hypermarket),
+      which drives ranging and replenishment rules.
+  - name: opened_date
+    type: date
+    required: false
+    description: The date the store first opened for trading, used to calculate store
+      maturity and exclude new stores from like-for-like analysis.
+
+primary_key:
+- store_code
+
+quality:
+  row_rules:
+  - name: store_code_not_null
+    sql: store_code IS NOT NULL
+    category: completeness
+    description: store_code is always present (never null).
+
+transformations:
+- deduplicate:
+    by:
+    - store_code
+    sort_by:
+    - _lakelogic_processed_at
+    order: desc
+
+materialization:
+  partition_by:
+  - opened_date
+
+dataset: silver_masters_store
+
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_masters_store
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: Internal

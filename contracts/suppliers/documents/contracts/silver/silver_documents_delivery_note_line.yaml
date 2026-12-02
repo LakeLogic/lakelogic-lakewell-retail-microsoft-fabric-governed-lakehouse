@@ -1,0 +1,86 @@
+version: 1.0.0
+
+info:
+  title: Silver — Documents Delivery Note Line
+  target_layer: silver
+  table_name: '{silver_layer}_documents_delivery_note_line'
+  system: documents
+  domain: suppliers
+
+model:
+  fields:
+  - name: delivery_note_no
+    type: string
+    required: true
+  - name: po_id
+    type: string
+    required: true
+  - name: supplier_name
+    type: string
+    required: false
+  - name: delivered_to
+    type: string
+    required: true
+  - name: delivery_date
+    type: date
+    required: true
+  - name: sku
+    type: string
+    required: true
+  - name: delivered_qty
+    type: integer
+    required: true
+
+primary_key:
+- delivery_note_no
+- sku
+
+quality:
+  row_rules:
+  - name: delivery_note_no_not_null
+    sql: delivery_note_no IS NOT NULL
+    category: completeness
+    description: delivery_note_no is always present (never null).
+  - name: po_id_not_null
+    sql: po_id IS NOT NULL
+    category: completeness
+    description: po_id is always present (never null).
+  - name: delivered_to_not_null
+    sql: delivered_to IS NOT NULL
+    category: completeness
+    description: delivered_to is always present (never null).
+  - name: delivery_date_not_null
+    sql: delivery_date IS NOT NULL
+    category: completeness
+    description: delivery_date is always present (never null).
+  - name: sku_not_null
+    sql: sku IS NOT NULL
+    category: completeness
+    description: sku is always present (never null).
+  - name: delivered_qty_not_null
+    sql: delivered_qty IS NOT NULL
+    category: completeness
+    description: delivered_qty is always present (never null).
+
+transformations:
+- deduplicate:
+    by:
+    - delivery_note_no
+    - sku
+    sort_by:
+    - _lakelogic_processed_at
+    order: desc
+
+dataset: silver_documents_delivery_note_line
+
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_documents_delivery_note_line
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: Internal

@@ -1,0 +1,391 @@
+{
+  "fidelity_profile": "contract-derived",
+  "generator": "lakelogic",
+  "generator_version": "2.8.2",
+  "invalid_ratio": 0.0,
+  "is_synthetic": true,
+  "no_production_rows_read": true,
+  "provenance": {
+    "generated_at": "revision:see .lakelogic/project.yaml seal:see .lakelogic/project.yaml",
+    "revision_hash": "see .lakelogic/project.yaml",
+    "seal_hash": "see .lakelogic/project.yaml"
+  },
+  "relationships": [
+    {
+      "child": "bronze_documents_delivery_note_line",
+      "child_column": "sku",
+      "parent": "bronze_masters_product",
+      "parent_column": "sku"
+    },
+    {
+      "child": "bronze_masters_price_list",
+      "child_column": "sku",
+      "parent": "bronze_masters_product",
+      "parent_column": "sku"
+    },
+    {
+      "child": "bronze_masters_promotion",
+      "child_column": "sku",
+      "parent": "bronze_masters_product",
+      "parent_column": "sku"
+    },
+    {
+      "child": "bronze_online_order_event",
+      "child_column": "order_id",
+      "parent": "bronze_online_order",
+      "parent_column": "order_id"
+    },
+    {
+      "child": "bronze_online_order_line",
+      "child_column": "order_id",
+      "parent": "bronze_online_order",
+      "parent_column": "order_id"
+    },
+    {
+      "child": "bronze_online_order_line",
+      "child_column": "sku",
+      "parent": "bronze_masters_product",
+      "parent_column": "sku"
+    },
+    {
+      "child": "bronze_pos_transaction",
+      "child_column": "store_code",
+      "parent": "bronze_masters_store",
+      "parent_column": "store_code"
+    },
+    {
+      "child": "bronze_pos_transaction_line",
+      "child_column": "txn_id",
+      "parent": "bronze_pos_transaction",
+      "parent_column": "txn_id"
+    },
+    {
+      "child": "bronze_procurement_purchase_order_line",
+      "child_column": "sku",
+      "parent": "bronze_masters_product",
+      "parent_column": "sku"
+    },
+    {
+      "child": "bronze_procurement_purchase_order_line",
+      "child_column": "supplier_id",
+      "parent": "bronze_procurement_supplier",
+      "parent_column": "supplier_id"
+    },
+    {
+      "child": "bronze_receiving_goods_receipt_line",
+      "child_column": "sku",
+      "parent": "bronze_masters_product",
+      "parent_column": "sku"
+    },
+    {
+      "child": "bronze_receiving_goods_receipt_line",
+      "child_column": "store_code",
+      "parent": "bronze_masters_store",
+      "parent_column": "store_code"
+    },
+    {
+      "child": "bronze_stock_movement",
+      "child_column": "store_code",
+      "parent": "bronze_masters_store",
+      "parent_column": "store_code"
+    },
+    {
+      "child": "bronze_stock_snapshot",
+      "child_column": "store_code",
+      "parent": "bronze_masters_store",
+      "parent_column": "store_code"
+    },
+    {
+      "child": "gold_dim_product",
+      "child_column": "pos_code",
+      "parent": "gold_pos_dim_pos_code",
+      "parent_column": "pos_code"
+    },
+    {
+      "child": "gold_dim_promotion",
+      "child_column": "sku",
+      "parent": "gold_dim_product",
+      "parent_column": "sku"
+    },
+    {
+      "child": "gold_fact_delivery_note_line",
+      "child_column": "product_sk",
+      "parent": "gold_dim_product",
+      "parent_column": "product_sk"
+    },
+    {
+      "child": "gold_fact_delivery_note_line",
+      "child_column": "sku",
+      "parent": "gold_dim_product",
+      "parent_column": "sku"
+    },
+    {
+      "child": "gold_fact_delivery_note_line_daily",
+      "child_column": "date_key",
+      "parent": "gold_dim_date",
+      "parent_column": "date_key"
+    },
+    {
+      "child": "gold_fact_goods_receipt_line",
+      "child_column": "product_sk",
+      "parent": "gold_dim_product",
+      "parent_column": "product_sk"
+    },
+    {
+      "child": "gold_fact_goods_receipt_line",
+      "child_column": "sku",
+      "parent": "gold_dim_product",
+      "parent_column": "sku"
+    },
+    {
+      "child": "gold_fact_goods_receipt_line",
+      "child_column": "store_sk",
+      "parent": "gold_dim_store",
+      "parent_column": "store_sk"
+    },
+    {
+      "child": "gold_fact_goods_receipt_line_daily",
+      "child_column": "date_key",
+      "parent": "gold_dim_date",
+      "parent_column": "date_key"
+    },
+    {
+      "child": "gold_fact_online_order",
+      "child_column": "status_sk",
+      "parent": "gold_dim_online_order_status",
+      "parent_column": "status_sk"
+    },
+    {
+      "child": "gold_fact_online_order_event",
+      "child_column": "order_id",
+      "parent": "gold_fact_online_order",
+      "parent_column": "order_id"
+    },
+    {
+      "child": "gold_fact_online_order_event",
+      "child_column": "status_sk",
+      "parent": "gold_dim_online_order_event_status",
+      "parent_column": "status_sk"
+    },
+    {
+      "child": "gold_fact_online_order_line",
+      "child_column": "order_id",
+      "parent": "gold_fact_online_order",
+      "parent_column": "order_id"
+    },
+    {
+      "child": "gold_fact_online_order_line",
+      "child_column": "product_sk",
+      "parent": "gold_dim_product",
+      "parent_column": "product_sk"
+    },
+    {
+      "child": "gold_fact_pos_transaction",
+      "child_column": "event_type_sk",
+      "parent": "gold_dim_event_type",
+      "parent_column": "event_type_sk"
+    },
+    {
+      "child": "gold_fact_pos_transaction",
+      "child_column": "store_sk",
+      "parent": "gold_dim_store",
+      "parent_column": "store_sk"
+    },
+    {
+      "child": "gold_fact_pos_transaction",
+      "child_column": "tender_sk",
+      "parent": "gold_dim_tender",
+      "parent_column": "tender_sk"
+    },
+    {
+      "child": "gold_fact_pos_transaction_line",
+      "child_column": "pos_code_sk",
+      "parent": "gold_pos_dim_pos_code",
+      "parent_column": "pos_code_sk"
+    },
+    {
+      "child": "gold_fact_pos_transaction_line",
+      "child_column": "txn_id",
+      "parent": "gold_fact_pos_transaction",
+      "parent_column": "txn_id"
+    },
+    {
+      "child": "gold_fact_price_list",
+      "child_column": "product_sk",
+      "parent": "gold_dim_product",
+      "parent_column": "product_sk"
+    },
+    {
+      "child": "gold_fact_price_list",
+      "child_column": "sku",
+      "parent": "gold_dim_product",
+      "parent_column": "sku"
+    },
+    {
+      "child": "gold_fact_price_list_daily",
+      "child_column": "date_key",
+      "parent": "gold_dim_date",
+      "parent_column": "date_key"
+    },
+    {
+      "child": "gold_fact_purchase_order_line",
+      "child_column": "product_sk",
+      "parent": "gold_dim_product",
+      "parent_column": "product_sk"
+    },
+    {
+      "child": "gold_fact_purchase_order_line",
+      "child_column": "sku",
+      "parent": "gold_dim_product",
+      "parent_column": "sku"
+    },
+    {
+      "child": "gold_fact_purchase_order_line",
+      "child_column": "store_sk",
+      "parent": "gold_dim_store",
+      "parent_column": "store_sk"
+    },
+    {
+      "child": "gold_fact_purchase_order_line",
+      "child_column": "supplier_sk",
+      "parent": "gold_dim_supplier",
+      "parent_column": "supplier_sk"
+    },
+    {
+      "child": "gold_fact_purchase_order_line_daily",
+      "child_column": "date_key",
+      "parent": "gold_dim_date",
+      "parent_column": "date_key"
+    },
+    {
+      "child": "gold_fact_stock_movement",
+      "child_column": "movement_type_sk",
+      "parent": "gold_dim_movement_type",
+      "parent_column": "movement_type_sk"
+    },
+    {
+      "child": "gold_fact_stock_movement",
+      "child_column": "store_sk",
+      "parent": "gold_dim_store",
+      "parent_column": "store_sk"
+    },
+    {
+      "child": "gold_fact_stock_movement_daily",
+      "child_column": "date_key",
+      "parent": "gold_dim_date",
+      "parent_column": "date_key"
+    },
+    {
+      "child": "gold_fact_stock_snapshot",
+      "child_column": "product_sk",
+      "parent": "gold_dim_product",
+      "parent_column": "product_sk"
+    },
+    {
+      "child": "gold_fact_stock_snapshot",
+      "child_column": "store_code",
+      "parent": "gold_dim_store",
+      "parent_column": "store_code"
+    },
+    {
+      "child": "gold_fact_stock_snapshot",
+      "child_column": "store_sk",
+      "parent": "gold_dim_store",
+      "parent_column": "store_sk"
+    },
+    {
+      "child": "gold_fact_stock_snapshot_daily",
+      "child_column": "date_key",
+      "parent": "gold_dim_date",
+      "parent_column": "date_key"
+    },
+    {
+      "child": "silver_documents_delivery_note_line",
+      "child_column": "sku",
+      "parent": "silver_masters_product",
+      "parent_column": "sku"
+    },
+    {
+      "child": "silver_masters_price_list",
+      "child_column": "sku",
+      "parent": "silver_masters_product",
+      "parent_column": "sku"
+    },
+    {
+      "child": "silver_masters_promotion",
+      "child_column": "sku",
+      "parent": "silver_masters_product",
+      "parent_column": "sku"
+    },
+    {
+      "child": "silver_online_order_event",
+      "child_column": "order_id",
+      "parent": "silver_online_order",
+      "parent_column": "order_id"
+    },
+    {
+      "child": "silver_online_order_line",
+      "child_column": "order_id",
+      "parent": "silver_online_order",
+      "parent_column": "order_id"
+    },
+    {
+      "child": "silver_online_order_line",
+      "child_column": "sku",
+      "parent": "silver_masters_product",
+      "parent_column": "sku"
+    },
+    {
+      "child": "silver_pos_transaction",
+      "child_column": "store_code",
+      "parent": "silver_masters_store",
+      "parent_column": "store_code"
+    },
+    {
+      "child": "silver_pos_transaction_line",
+      "child_column": "txn_id",
+      "parent": "silver_pos_transaction",
+      "parent_column": "txn_id"
+    },
+    {
+      "child": "silver_procurement_purchase_order_line",
+      "child_column": "sku",
+      "parent": "silver_masters_product",
+      "parent_column": "sku"
+    },
+    {
+      "child": "silver_procurement_purchase_order_line",
+      "child_column": "supplier_id",
+      "parent": "silver_procurement_supplier",
+      "parent_column": "supplier_id"
+    },
+    {
+      "child": "silver_receiving_goods_receipt_line",
+      "child_column": "sku",
+      "parent": "silver_masters_product",
+      "parent_column": "sku"
+    },
+    {
+      "child": "silver_receiving_goods_receipt_line",
+      "child_column": "store_code",
+      "parent": "silver_masters_store",
+      "parent_column": "store_code"
+    },
+    {
+      "child": "silver_stock_movement",
+      "child_column": "store_code",
+      "parent": "silver_masters_store",
+      "parent_column": "store_code"
+    },
+    {
+      "child": "silver_stock_snapshot",
+      "child_column": "store_code",
+      "parent": "silver_masters_store",
+      "parent_column": "store_code"
+    }
+  ],
+  "rows_per_table": 100,
+  "seed": 7,
+  "window_end": "2025-01-01T00:00:00",
+  "window_start": "2020-01-01T00:00:00"
+}

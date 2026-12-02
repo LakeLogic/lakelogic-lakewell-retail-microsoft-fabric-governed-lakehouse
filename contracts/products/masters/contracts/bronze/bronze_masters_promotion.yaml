@@ -1,0 +1,45 @@
+version: 1.0.0
+
+info:
+  title: Bronze — Masters Promotion
+  target_layer: bronze
+  description: 'Masters Promotion as landed from the masters system: one row per source record, kept as it arrived before Silver types, de-duplicates and checks it.'
+  table_name: '{bronze_layer}_masters_promotion'
+  domain: products
+  system: masters
+
+model:
+  fields:
+  - name: promo_id
+    type: string
+    description: Unique identifier for a promotional campaign, used to track and reference specific promotions across systems.
+  - name: sku
+    type: string
+    description: Stock Keeping Unit code that identifies the specific product included in the promotion.
+  - name: start_date
+    type: date
+    description: The date the promotion becomes active and customers can begin receiving the discount.
+  - name: end_date
+    type: date
+    description: The date the promotion expires and the discounted pricing is no longer applied.
+  - name: discount_pct
+    type: integer
+
+source:
+  type: landing
+  path: '{landing_root}/promotion'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  # Incremental: the first load reads every date folder, later runs only new ones. Without it, a
+  # partitioned landing in the default full mode scans only the last 30 days (2026-12-01).
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+
+primary_key:
+- promo_id
+
+dataset: bronze_masters_promotion
+
+compliance:
+  sensitivity: Internal

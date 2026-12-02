@@ -1,0 +1,98 @@
+version: 1.0.0
+
+info:
+  title: Gold — Fact Online Order
+  target_layer: gold
+  description: 'grain: One row per online order placed.'
+  table_name: '{gold_layer}_fact_online_order'
+  system: online
+  domain: sales
+
+model:
+  fields:
+  - name: order_id
+    type: string
+    required: true
+    description: Unique identifier for each online order, used to track and reference
+      the order throughout its lifecycle.
+  - name: placed_at
+    type: timestamp
+    required: false
+    description: Date and time the customer submitted the order, used to measure order
+      volume trends and fulfillment timelines.
+  - name: online_customer_id
+    type: string
+    required: false
+    description: Identifier linking the order to a customer account in the online
+      sales system, used to associate orders with individual buyers.
+  - name: status_sk
+    type: string
+    required: true
+    foreign_key:
+      contract: gold_dim_online_order_status
+      column: status_sk
+    description: Surrogate key of gold_dim_online_order_status, looked up on its business
+      key; '-1' when the dimension does not know the row.
+  - name: system
+    type: string
+    required: true
+    description: Source system this row came from
+
+dataset: gold_fact_online_order
+
+primary_key:
+- order_id
+
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - order_id
+      name: order_id_unique
+      category: uniqueness
+      description: No two rows share the same order_id.
+  - name: status_sk_unknown_member_rows
+    sql: SELECT COUNT(*) FROM {dataset} WHERE status_sk = '-1'
+    must_be_less_than: 1
+    severity: warning
+    category: consistency
+    description: Rows whose status_sk fell back to the unknown member — the dimension
+      did not know them when this fact ran.
+
+transformations:
+- phase: pre
+  sql: |-
+    SELECT
+      r.order_id,
+      r.placed_at,
+      r.online_customer_id,
+      COALESCE(d1.status_sk, '-1') AS status_sk
+    FROM source r
+    LEFT JOIN gold_dim_online_order_status d1
+      ON  r.status = d1.status
+- phase: pre
+  derive:
+    field: system
+    sql: '''online'''
+
+links:
+- name: gold_dim_online_order_status
+  type: table
+  path: table:{gold_root}.{gold_layer}_dim_online_order_status
+
+materialization:
+  strategy: append
+  fact:
+    type: factless
+
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_online_order
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+compliance:
+  sensitivity: Internal

@@ -1,0 +1,9 @@
+relationship 717a5246-7cc4-56c4-9457-580acceb9efa
+	fromColumn: gold_fact_member_sales_daily.store_code
+	toColumn: gold_dim_store.store_code
+	relyOnReferentialIntegrity
+
+relationship 8c1844cc-d3b0-5edc-ad05-8aa816323e9b
+	fromColumn: gold_fact_member_sales_daily.sale_date
+	toColumn: gold_dim_date.full_date
+	relyOnReferentialIntegrity
