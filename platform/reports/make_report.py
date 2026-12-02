@@ -41,7 +41,7 @@ def qref(sel):
     return sel["Name"]
 
 
-def visual(name, vtype, pos, roles, title=None, order_by=None, objects=None, renames=None):
+def visual(name, vtype, pos, roles, title=None, order_by=None, objects=None, renames=None, categorical=False):
     """roles: {role: [select, ...]}; every entity used is added to the query's From."""
     x, y, w, h, z = pos
     selects, entities = [], []
@@ -65,7 +65,8 @@ def visual(name, vtype, pos, roles, title=None, order_by=None, objects=None, ren
               "prototypeQuery": pq, "vcObjects": vc}
     if vtype in ("columnChart", "clusteredColumnChart", "clusteredBarChart", "waterfallChart", "lineChart"):
         objects = {**(objects or {}),
-                   "categoryAxis": [{"properties": {"showAxisTitle": lit("false")}}],
+                   "categoryAxis": [{"properties": {"showAxisTitle": lit("false"),
+                                                    **({"axisType": lit("'Categorical'")} if categorical else {})}}],
                    "valueAxis": [{"properties": {"showAxisTitle": lit("false")}}]}
     if objects:
         single["objects"] = objects
@@ -176,8 +177,9 @@ offer = [
     card("p2c1", F, "Offer Share", 340, 100, 300, 2, "Share of store sales"),
     card("p2c2", F, "Offer Matched Member Sales", 656, 100, 300, 3, "Promoted sales tied to a member"),
     card("p2c3", F, "Offer Member Match Rate", 972, 100, 284, 4, "Promoted sales match rate (empty when nothing was on offer)"),
-    visual("p2day", "columnChart", (24, 212, 620, 488, 5), {"Category": [c(D, "full_date")], "Y": [m(F, "Sales On Offer")]},
-           "Promoted sales by day", order_by=(D, "full_date", 1), objects=colors((f"{F}.Sales On Offer", TEAL))),
+    visual("p2day", "columnChart", (24, 212, 620, 488, 5), {"Category": [c(D, "full_date")], "Y": [m(F, "Promoted Sales On The Day")]},
+           "Promoted sales on the days the offer ran", order_by=(D, "full_date", 1),
+           objects=colors((f"{F}.Promoted Sales On The Day", TEAL)), categorical=True),
     visual("p2cat", "clusteredBarChart", (660, 212, 596, 488, 6),
            {"Category": [c(F, "category")], "Y": [m(F, "Store Net Sales")]},
            "Store sales by category (the offer is on one Skincare product; \"Skin Care\" is a planted master-data issue)",

@@ -39,6 +39,10 @@ table gold_fact_member_sales_daily
 	measure 'Sales On Offer' = CALCULATE([Store Net Sales], gold_fact_member_sales_daily[on_offer] = TRUE()) + 0
 		formatString: ฿#,0
 
+	/// Promoted sales, blank on a day the offer did not run, so a chart by day shows only the offer's days.
+	measure 'Promoted Sales On The Day' = CALCULATE([Store Net Sales], gold_fact_member_sales_daily[on_offer] = TRUE())
+		formatString: ฿#,0
+
 	/// Share of store net sales made on promoted products.
 	measure 'Offer Share' = DIVIDE([Sales On Offer], [Store Net Sales], 0)
 		formatString: 0.0%
