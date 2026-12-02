@@ -44,6 +44,10 @@ model:
     description: Records whether the member has consented to their data being shared with third parties or partner organisations.
   - name: merged_into
     type: string
+    # The surviving member record: another row of this table.
+    foreign_key:
+      contract: bronze_crm_member
+      column: crm_member_id
 
 source:
   type: landing
