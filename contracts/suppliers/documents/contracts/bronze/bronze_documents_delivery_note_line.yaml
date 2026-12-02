@@ -40,9 +40,11 @@ model:
   - name: sku
     type: string
     description: The product delivered, from the note's SKU column.
+    extraction_task: table
   - name: delivered_qty
     type: integer
     description: Units delivered, from the note's Delivered qty column.
+    extraction_task: table
 
 source:
   type: landing
