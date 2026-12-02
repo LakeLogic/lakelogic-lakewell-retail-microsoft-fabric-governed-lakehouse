@@ -65,6 +65,26 @@ LAST = ["Srisai", "Wong", "Chaiyo", "Boon", "Kaew", "Sang", "Rattan", "Mee", "Th
 SUPPLIERS = ["Siam Beauty Supply", "Chao Phraya Health", "Andaman Personal Care", "Lanna Naturals", "Isan Wholesale"]
 REGIONS = ["Bangkok", "Central", "North", "Northeast", "South", "East"]
 FORMATS = ["Mall", "Street", "Hypermarket"]
+#: The twelve stores, named for their town. member: the chance a till sale carries a loyalty card
+#: (10-30%: highest in malls and long-established city stores, lowest in hypermarkets and the
+#: tourist towns, where most shoppers are visitors). volume: busier than an average store (1.0).
+STORE_PLAN = [
+    ("Siam Square", "Bangkok", "Mall", 0.28, 1.45),
+    ("Sukhumvit", "Bangkok", "Street", 0.24, 1.25),
+    ("Bang Na", "Bangkok", "Hypermarket", 0.17, 1.35),
+    ("Nonthaburi", "Central", "Hypermarket", 0.15, 1.10),
+    ("Ayutthaya", "Central", "Street", 0.19, 0.75),
+    ("Chiang Mai Nimman", "North", "Mall", 0.25, 1.05),
+    ("Chiang Rai", "North", "Street", 0.18, 0.70),
+    ("Khon Kaen", "Northeast", "Mall", 0.22, 0.90),
+    ("Udon Thani", "Northeast", "Hypermarket", 0.14, 0.85),
+    ("Phuket Patong", "South", "Street", 0.11, 1.00),
+    ("Hat Yai", "South", "Mall", 0.21, 0.90),
+    ("Pattaya", "East", "Street", 0.12, 0.95),
+]
+#: Seasonal promotions: a whole category on offer for Thailand's busiest shopping days.
+SEASONAL_PROMOS = [("SONGKRAN", 4, 13, 4, "Personal care", 20), ("1111", 11, 11, 1, "Cosmetics", 25),
+                   ("1212", 12, 12, 1, "Health devices", 25), ("NEWYEAR", 12, 29, 4, "Vitamins & Supplements", 15)]
 
 
 def bkk(d: date, hour: int, minute: int, second: int = 0) -> str:
@@ -145,9 +165,12 @@ def generate(scale: str, out: str, seed: int, days: int | None = None, stream_gr
                       "window": [START.isoformat(), END.isoformat()], "planted": {}, "expected": {}}
 
     # ---------------------------------------------------------------- masters
-    stores = [dict(code=f"ST{i + 1:02d}", name=f"LakeWell Store {i + 1:02d}", region=REGIONS[i % len(REGIONS)],
-                   fmt=FORMATS[i % len(FORMATS)], opened=(date(2015, 1, 1) + timedelta(days=97 * i)).isoformat())
-              for i in range(cfg["stores"])]
+    plan = [STORE_PLAN[i] if i < len(STORE_PLAN) else (f"Store {i + 1:02d}", REGIONS[i % len(REGIONS)], FORMATS[i % len(FORMATS)], 0.18, 1.0)
+            for i in range(cfg["stores"])]
+    stores = [dict(code=f"ST{i + 1:02d}", name=f"LakeWell {town}", region=region, fmt=fmt, member=member, volume=volume,
+                   opened=(date(2015, 1, 1) + timedelta(days=97 * i)).isoformat())
+              for i, (town, region, fmt, member, volume) in enumerate(plan)]
+    member_chance = {s["code"]: s["member"] for s in stores}
     products = []
     for i in range(cfg["products"]):
         cat = CATEGORIES[i % len(CATEGORIES)]
@@ -163,6 +186,35 @@ def generate(scale: str, out: str, seed: int, days: int | None = None, stream_gr
     # 18-21 November in any run of 8 days or more; a shorter check run puts it on its last days.
     promo_days = set(days[-8:-4]) if len(days) >= 8 else set(days[-4:])  # noqa: the 7-day check run
     promo_pct = 20
+    # The promotion calendar, from its own RNG so changing it moves no other figure:
+    # PROMO-SKIN-01 (the story the report follows), a 4-day offer on three products every month
+    # (4th-7th, the category rotating), and the seasonal whole-category offers. No two overlap.
+    prng = random.Random(seed + 13)
+    promos = [dict(promo_id="PROMO-SKIN-01", skus=[promo_product["sku"]], days=sorted(promo_days), pct=promo_pct)]
+    in_window = set(days)
+    months = sorted({(d.year, d.month) for d in days})
+    for k, (y, mo) in enumerate(months):
+        cat = CATEGORIES[k % len(CATEGORIES)]
+        pdays = [date(y, mo, dd) for dd in range(4, 8) if date(y, mo, dd) in in_window]
+        if pdays:
+            pool = [p for p in products if p["true_cat"] == cat and p is not promo_product]
+            promos.append(dict(promo_id=f"PROMO-{y}-{mo:02d}-{cat.split()[0].upper()}",
+                               skus=[p["sku"] for p in prng.sample(pool, min(3, len(pool)))], days=pdays,
+                               pct=prng.choice([10, 15, 20, 25])))
+    for name, mo, dd, length, cat, pct in SEASONAL_PROMOS:
+        for y in sorted({d.year for d in days}):
+            pdays = [x for x in (date(y, mo, dd) + timedelta(days=i) for i in range(length)) if x in in_window]
+            if pdays:
+                promos.append(dict(promo_id=f"PROMO-{name}-{y}", skus=[p["sku"] for p in products if p["true_cat"] == cat],
+                                   days=pdays, pct=pct))
+    promo_on: dict[date, dict[str, int]] = defaultdict(dict)  # day -> sku -> discount %
+    for pr in promos:
+        for d in pr["days"]:
+            for sku in pr["skus"]:
+                assert sku not in promo_on[d], f"two promotions on {sku} on {d}"
+                promo_on[d][sku] = pr["pct"]
+    promo_rows = [[pr["promo_id"], sku, min(pr["days"]).isoformat(), max(pr["days"]).isoformat(), pr["pct"]]
+                  for pr in promos for sku in pr["skus"]]
 
     W.csv("masters/stores.csv", ["store_code", "store_name", "region", "format", "opened_date"],
           [[s["code"], s["name"], s["region"], s["fmt"], s["opened"]] for s in stores])
@@ -179,7 +231,7 @@ def generate(scale: str, out: str, seed: int, days: int | None = None, stream_gr
         price_rows.append([p["sku"], p["price_change_day"].isoformat(), f"{p['price_after'] / 100:.2f}"])
     W.csv("masters/price_list.csv", ["sku", "effective_from", "price_baht"], price_rows)
     W.csv("masters/promotions.csv", ["promo_id", "sku", "start_date", "end_date", "discount_pct"],
-          [["PROMO-SKIN-01", promo_product["sku"], min(promo_days).isoformat(), max(promo_days).isoformat(), promo_pct]])
+          promo_rows)
     W.csv("masters/suppliers.csv", ["supplier_id", "supplier_name"], [[f"SUP{i + 1:02d}", n] for i, n in enumerate(SUPPLIERS)])
     # landing copies for the Products domain's Bronze contracts (same columns)
     W.csv(landed("landing/products/masters/product", END, "products.csv"),
@@ -187,7 +239,7 @@ def generate(scale: str, out: str, seed: int, days: int | None = None, stream_gr
           [[p["sku"], p["pos"], p["stock"], p["name"], p["th"], p["brand"], p["cat"], p["vat"], p["supplier"]] for p in products])
     W.csv(landed("landing/products/masters/price_list", END, "price_list.csv"), ["sku", "effective_from", "price_baht"], price_rows)
     W.csv(landed("landing/products/masters/promotion", END, "promotions.csv"), ["promo_id", "sku", "start_date", "end_date", "discount_pct"],
-          [["PROMO-SKIN-01", promo_product["sku"], min(promo_days).isoformat(), max(promo_days).isoformat(), promo_pct]])
+          promo_rows)
     sup_id ={n: f"SUP{i + 1:02d}" for i, n in enumerate(SUPPLIERS)}
 
     def price_of(p, d: date) -> int:
@@ -305,16 +357,16 @@ def generate(scale: str, out: str, seed: int, days: int | None = None, stream_gr
         tid = f"T{store}{d:%Y%m%d}{seq[(store, d)]:05d}"
         lines = []
         for _ in range(rng.choice([1, 1, 2, 2, 3, 4])):
-            p = promo_product if (d in promo_days and rng.random() < 0.12) else rng.choice(assortment[store])
+            p = by_sku[prng.choice(sorted(promo_on[d]))] if (promo_on.get(d) and prng.random() < 0.12) else rng.choice(assortment[store])
             qty = rng.choice([1, 1, 1, 2, 3])
             price = price_of(p, d)
-            disc = price * qty * promo_pct // 100 if (p is promo_product and d in promo_days) else 0
+            disc = price * qty * promo_on[d][p["sku"]] // 100 if p["sku"] in promo_on.get(d, {}) else 0
             lines.append(dict(pos_code=p["pos"], qty=qty, unit_price=f"{price / 100:.2f}", discount=f"{disc / 100:.2f}"))
         if force_member_none:
             ref = None
         elif forced_member is not None:
             ref = forced_member
-        elif rng.random() < 0.55:
+        elif rng.random() < member_chance[store]:
             m = rng.choice(members_on(d))
             # the card scanned; 10% of the time a member with a replaced card still presents the old one
             ref = card_of[m["id"]] if rng.random() < 0.9 else old_card_of.get(m["id"], card_of[m["id"]])
@@ -355,7 +407,7 @@ def generate(scale: str, out: str, seed: int, days: int | None = None, stream_gr
             make_return(r, d)
         boost = (1.3 if d.weekday() >= 5 else 1.0) * season(d)
         for s in stores:
-            n = int(rng.randint(int(cfg["txns"] * 0.7), int(cfg["txns"] * 1.3)) * boost)
+            n = int(rng.randint(int(cfg["txns"] * 0.7), int(cfg["txns"] * 1.3)) * boost * s["volume"])
             made = []
             for _ in range(n):
                 made.append(make_txn(d, s["code"]))
@@ -430,10 +482,10 @@ def generate(scale: str, out: str, seed: int, days: int | None = None, stream_gr
             cust = f"OC{rng.randrange(100000, 999999)}"
             lines = []
             for _ in range(rng.choice([1, 1, 2, 3])):
-                p = promo_product if (d in promo_days and rng.random() < 0.15) else rng.choice(products)
+                p = by_sku[prng.choice(sorted(promo_on[d]))] if (promo_on.get(d) and prng.random() < 0.15) else rng.choice(products)
                 qty = rng.choice([1, 1, 2])
                 price = price_of(p, d)
-                disc = price * qty * promo_pct // 100 if (p is promo_product and d in promo_days) else 0
+                disc = price * qty * promo_on[d][p["sku"]] // 100 if p["sku"] in promo_on.get(d, {}) else 0
                 lines.append(dict(sku=p["sku"], qty=qty, unit_price=f"{price / 100:.2f}", discount=f"{disc / 100:.2f}"))
             status = "pending" if (rng.random() < 0.12 and di < len(days) - 1) else "completed"
             ev = dict(event="order", order_id=order_id, placed_at=bkk(d, rng.randrange(0, 24), rng.randrange(60)), status=status,
@@ -673,7 +725,8 @@ CREATE TABLE DW_STOCK_FACT  (STOCK_DT DATE, STORE_CD VARCHAR(5), PROD_SK INT, QT
     manifest["expected"] = dict(
         net_sales_agreed_baht={d.isoformat(): round(agreed[d] / 100, 2) for d in days},
         net_sales_existing_warehouse_baht={d.isoformat(): round(dw_net_day[d] / 100, 2) for d in days},
-        promo=dict(sku=promo_product["sku"], days=sorted(x.isoformat() for x in promo_days), discount_pct=promo_pct))
+        promo=dict(sku=promo_product["sku"], days=sorted(x.isoformat() for x in promo_days), discount_pct=promo_pct),
+        promotions=dict(count=len(promos), rows=len(promo_rows)))
 
     # Member-linked sales, agreed definition (store, non-staff, net of returns, VAT excluded).
     by_id = {m["id"]: m for m in members}
@@ -720,6 +773,12 @@ CREATE TABLE DW_STOCK_FACT  (STOCK_DT DATE, STORE_CD VARCHAR(5), PROD_SK INT, QT
         promo_id="PROMO-SKIN-01", sku=promo_product["sku"], **{k: round(offer[k] / 100, 2) for k in
                                                               ("matched_member", "no_member_id_captured", "unresolved_member_reference")},
         note="store, staff excluded, net of returns, VAT excluded, before the replay; lines of the promoted SKU on promotion days")
+    # Store sales on promotion, all promotions (store, staff excluded, net of returns, VAT excluded).
+    # A return counts on its own day, so a promoted line returned the day after counts only if that
+    # day is also on offer: the same rule the Gold member sales fact applies.
+    manifest["expected"]["promotions"]["store_sales_on_offer_baht"] = round(sum(
+        vat_ex(f["gross"]) for f in facts
+        if f["channel"] == "store" and not f["staff"] and f["sku"] in promo_on.get(f["day"], {})) / 100, 2)
     manifest["expected"]["member_buckets_store_baht"] = {
         "before_replay": {k: round(by_store_total / 100, 2) for k, by_store_total in sorted(
             {b: sum(v[b] for v in by_store.values()) for b in ("matched_member", "no_member_id_captured", "unresolved_member_reference")}.items())},

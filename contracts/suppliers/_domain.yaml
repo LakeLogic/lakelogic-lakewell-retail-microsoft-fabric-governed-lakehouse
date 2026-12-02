@@ -17,16 +17,19 @@ retention:
   silver: P90D
 
 # Purchase orders daily; delivery documents and goods receipts arrive irregularly, so two days' grace and a wide anomaly band.
+# Demo setting: every freshness window below is the production window plus 7 days
+# (10,080 minutes), so a demo workspace that is not loaded every day still reads healthy.
+# For a live estate, use the ideal value noted on each line.
 slo:
   freshness:
     bronze:
-      max_delay_minutes: 2940
+      max_delay_minutes: 13020  # ideal: 2940 (49 h)
       check_columns: [_lakelogic_processed_at]
     silver:
-      max_delay_minutes: 3000
+      max_delay_minutes: 13080  # ideal: 3000 (50 h)
       check_columns: [_lakelogic_processed_at]
     gold:
-      max_delay_minutes: 3060
+      max_delay_minutes: 13140  # ideal: 3060 (51 h)
       check_columns: [_lakelogic_processed_at]
   row_count:
     bronze:

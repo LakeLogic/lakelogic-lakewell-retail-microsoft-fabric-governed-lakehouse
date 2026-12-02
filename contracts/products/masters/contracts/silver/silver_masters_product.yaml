@@ -73,6 +73,11 @@ quality:
     description: sku is always present (never null).
 
 transformations:
+# The product master spells one category two ways: about 8% of Skincare products say "Skin Care".
+# Bronze keeps what arrived; Silver reports one category.
+- derive:
+    field: category
+    sql: "CASE WHEN category = 'Skin Care' THEN 'Skincare' ELSE category END"
 - deduplicate:
     by:
     - sku

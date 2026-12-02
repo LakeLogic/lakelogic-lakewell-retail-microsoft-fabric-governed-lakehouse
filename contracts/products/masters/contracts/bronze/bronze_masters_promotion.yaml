@@ -38,6 +38,7 @@ source:
 
 primary_key:
 - promo_id
+- sku
 
 dataset: bronze_masters_promotion
 

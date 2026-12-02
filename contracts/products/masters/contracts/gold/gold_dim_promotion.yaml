@@ -3,7 +3,7 @@ version: 1.0.0
 info:
   title: Gold — Dim Promotion
   target_layer: gold
-  description: 'grain: one row per promotional campaign'
+  description: 'grain: one row per promotion and product: a promotion covers one product or a whole category'
   table_name: '{gold_layer}_dim_promotion'
   system: masters
   domain: products
@@ -49,6 +49,7 @@ dataset: gold_dim_promotion
 
 primary_key:
 - promo_id
+- sku
 
 materialization:
   scd1:

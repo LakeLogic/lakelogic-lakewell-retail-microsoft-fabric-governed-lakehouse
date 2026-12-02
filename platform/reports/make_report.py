@@ -4,8 +4,8 @@
 
 Four pages, all on sm_lakewell_retail_member_sales:
   1. Member Trading      - the headline: sales, how much is tied to members, day by day, by store.
-  2. Stores & Regions    - where member matching works and where it does not (ST09's card backlog).
-  3. Skincare Offer      - the promotion's sales and how much of it a member campaign could measure.
+  2. Stores & Regions    - where member matching works and where it does not (Udon Thani's card backlog).
+  3. Promotions         - promoted sales over the period, by promotion, and how much a member campaign could measure.
   4. Finance Reconciliation - the warehouse figure to the Finance figure, as a waterfall.
 
 No dates are written into titles: the period is whatever the data holds (7 days to 2 years).
@@ -112,11 +112,11 @@ NOTE = "Synthetic data. Thai baht, VAT excluded, staff sales excluded, net of re
 BUCKETS = [m(F, "Matched Member Sales"), m(F, "No Member ID Captured Sales"), m(F, "Unresolved Member Reference Sales")]
 BUCKET_COLOURS = colors((f"{F}.Matched Member Sales", TEAL), (f"{F}.No Member ID Captured Sales", GREY),
                         (f"{F}.Unresolved Member Reference Sales", AMBER))
-DATE_RANGE = visual("fsd", "slicer", (430, 12, 316, 76, 24), {"Values": [c(F, "sale_date")]}, "Dates",
+DATE_RANGE = visual("fsd", "slicer", (430, 4, 316, 92, 24), {"Values": [c(F, "sale_date")]}, "Dates",
                     objects={"data": [{"properties": {"mode": lit("'Between'")}}],
                              "header": [{"properties": {"show": lit("false")}}],
                              "date": [{"properties": {"textSize": lit("9D")}}],
-                             "slider": [{"properties": {"show": lit("false")}}]})
+                             "slider": [{"properties": {"show": lit("true")}}]})  # drag to set the range
 FILTERS = [DATE_RANGE, slicer("fs0", S, "region", 760, 12, 120, 20, "Region"), slicer("fs1", S, "format", 888, 12, 120, 21, "Format"),
            slicer("fs2", F, "category", 1016, 12, 120, 22, "Category"), slicer("fs3", F, "on_offer", 1144, 12, 112, 23, "On offer")]
 
@@ -150,7 +150,7 @@ trading = [
 
 stores = [
     textbox("p1t", (24, 8, 396, 112, 0), ["Stores & Regions",
-                                          "ST09 issues new cards the CRM has not registered yet: its members shop, but their sales cannot be tied to them until the card mapping is approved."]),
+                                          "Udon Thani (ST09) issues new cards the CRM has not registered yet: its members shop, but their sales cannot be tied to them until the card mapping is approved."]),
     *page_filters("p1"),
     visual("p1mx", "pivotTable", (24, 128, 760, 572, 1),
            {"Rows": [c(S, "region"), c(S, "store_name")],
@@ -170,20 +170,20 @@ stores = [
 ]
 
 offer = [
-    textbox("p2t", (24, 8, 396, 84, 0), ["Skincare Offer",
-                                          "PROMO-SKIN-01: one skincare product at 20% off. Promoted sales tied to a member are the part a member campaign could be measured on."]),
+    textbox("p2t", (24, 8, 396, 84, 0), ["Promotions",
+                                          "A monthly offer on three products, whole-category offers for Songkran, 11.11, 12.12 and New Year, and PROMO-SKIN-01. Promoted sales tied to a member are the part a member campaign could be measured on."]),
     *page_filters("p2"),
     card("p2c0", F, "Sales On Offer", 24, 100, 300, 1, "Sold on promotion"),
     card("p2c1", F, "Offer Share", 340, 100, 300, 2, "Share of store sales"),
     card("p2c2", F, "Offer Matched Member Sales", 656, 100, 300, 3, "Promoted sales tied to a member"),
     card("p2c3", F, "Offer Member Match Rate", 972, 100, 284, 4, "Promoted sales match rate (empty when nothing was on offer)"),
     visual("p2day", "columnChart", (24, 212, 620, 488, 5), {"Category": [c(D, "full_date")], "Y": [m(F, "Promoted Sales On The Day")]},
-           "Promoted sales on the days the offer ran", order_by=(D, "full_date", 1),
-           objects=colors((f"{F}.Promoted Sales On The Day", TEAL)), categorical=True),
+           "Promoted sales by day", order_by=(D, "full_date", 1),
+           objects=colors((f"{F}.Promoted Sales On The Day", TEAL))),
     visual("p2cat", "clusteredBarChart", (660, 212, 596, 488, 6),
-           {"Category": [c(F, "category")], "Y": [m(F, "Store Net Sales")]},
-           "Store sales by category (the offer is on one Skincare product; \"Skin Care\" is a planted master-data issue)",
-           objects=colors((f"{F}.Store Net Sales", TEAL))),
+           {"Category": [c(F, "promo_id")], "Y": [m(F, "Promoted Sales On The Day"), m(F, "Offer Matched Member Sales")]},
+           "Promoted sales by promotion, and the part tied to a member",
+           objects=colors((f"{F}.Promoted Sales On The Day", GREY), (f"{F}.Offer Matched Member Sales", TEAL))),
 ]
 
 recon = [
@@ -224,7 +224,7 @@ report = {
                           "settings": {"defaultFilterActionIsDataFilter": True}}),
     "layoutOptimization": 0,
     "sections": [section("page00", "Member Trading", trading), section("page01", "Stores & Regions", stores),
-                 section("page02", "Skincare Offer", offer), section("page03", "Finance Reconciliation", recon)],
+                 section("page02", "Promotions", offer), section("page03", "Finance Reconciliation", recon)],
 }
 
 os.makedirs(OUT, exist_ok=True)
