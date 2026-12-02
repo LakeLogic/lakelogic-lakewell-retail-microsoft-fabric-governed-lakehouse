@@ -17,6 +17,7 @@ model:
     type: date
     description: The date from which this price becomes active, allowing the business to track price changes and apply the correct rate over time.
   - name: price_baht
+    description: 'The listed selling price in Thai baht.'
     type: decimal
 
 source:

@@ -21,12 +21,15 @@ model:
     description: Sequential position of this item within the transaction, distinguishing
       multiple products bought in the same sale.
   - name: units_sold
+    description: 'Units sold, net of returns.'
     type: integer
     required: false
   - name: avg_unit_price
+    description: 'Average selling price per unit, in Thai baht.'
     type: float
     required: false
   - name: total_discount
+    description: 'Total discount given, in Thai baht.'
     type: decimal
     required: false
   - name: pos_code_sk

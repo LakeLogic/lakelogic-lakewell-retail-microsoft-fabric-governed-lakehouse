@@ -20,6 +20,7 @@ model:
     type: string
     description: The date on which the stock levels were recorded. Enables point-in-time inventory reporting and trend analysis.
   - name: on_hand
+    description: 'Units in the store (shelf and stockroom) when the snapshot was taken.'
     type: integer
 
 source:

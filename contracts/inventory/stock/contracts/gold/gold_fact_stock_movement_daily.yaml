@@ -11,9 +11,11 @@ info:
 model:
   fields:
   - name: activity_date
+    description: 'The calendar day the activity happened on; one row per day.'
     type: date
     required: true
   - name: net_units_moved
+    description: 'Units moved that day: receipts and returns in, sales and write-offs out.'
     type: integer
     required: false
   - name: date_key

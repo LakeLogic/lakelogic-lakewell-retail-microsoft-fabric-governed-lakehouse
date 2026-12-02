@@ -11,6 +11,7 @@ info:
 model:
   fields:
   - name: activity_date
+    description: 'The calendar day the activity happened on; one row per day.'
     type: date
     required: true
   - name: delivered_qty

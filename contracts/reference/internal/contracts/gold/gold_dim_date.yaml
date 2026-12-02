@@ -14,96 +14,127 @@ info:
 model:
   fields:
   - name: date_key
+    description: 'The date as a number, yyyymmdd; the key facts join on.'
     type: integer
     required: true
   - name: full_date
+    description: 'The calendar date.'
     type: date
     required: true
   - name: year
+    description: 'Calendar year.'
     type: integer
     required: false
   - name: month
+    description: 'Calendar month, 1 to 12.'
     type: integer
     required: false
   - name: day
+    description: 'Day of the month, 1 to 31.'
     type: integer
     required: false
   - name: day_of_week
+    description: 'Day of the week as a number.'
     type: integer
     required: false
   - name: day_of_year
+    description: 'Day of the year, 1 to 366.'
     type: integer
     required: false
   - name: day_name
+    description: 'Day name, e.g. Monday.'
     type: string
     required: false
   - name: day_abbrev
+    description: 'Short day name, e.g. Mon.'
     type: string
     required: false
   - name: month_name
+    description: 'Month name, e.g. January.'
     type: string
     required: false
   - name: month_abbrev
+    description: 'Short month name, e.g. Jan.'
     type: string
     required: false
   - name: quarter
+    description: 'Calendar quarter, 1 to 4.'
     type: integer
     required: false
   - name: year_quarter
+    description: 'Year and quarter, e.g. 2026-Q1.'
     type: string
     required: false
   - name: year_month
+    description: 'Year and month, e.g. 2026-01.'
     type: string
     required: false
   - name: iso_year
+    description: 'ISO 8601 week-numbering year.'
     type: integer
     required: false
   - name: iso_week
+    description: 'ISO 8601 week number, 1 to 53.'
     type: integer
     required: false
   - name: iso_weekday
+    description: 'ISO 8601 weekday, Monday = 1.'
     type: integer
     required: false
   - name: is_weekend
+    description: 'True on Saturday and Sunday.'
     type: boolean
     required: false
   - name: is_business_day
+    description: 'True on weekdays that are not holidays.'
     type: boolean
     required: false
   - name: is_holiday
+    description: 'True on a public holiday in the calendar.'
     type: boolean
     required: false
   - name: holiday_name
+    description: 'The holiday''s name, when is_holiday.'
     type: string
     required: false
   - name: is_month_start
+    description: 'True on the first day of the month.'
     type: boolean
     required: false
   - name: is_month_end
+    description: 'True on the last day of the month.'
     type: boolean
     required: false
   - name: is_quarter_start
+    description: 'True on the first day of the quarter.'
     type: boolean
     required: false
   - name: is_quarter_end
+    description: 'True on the last day of the quarter.'
     type: boolean
     required: false
   - name: is_year_start
+    description: 'True on 1 January.'
     type: boolean
     required: false
   - name: is_year_end
+    description: 'True on 31 December.'
     type: boolean
     required: false
   - name: fiscal_year
+    description: 'Fiscal year (LakeWell''s fiscal year starts in January).'
     type: integer
     required: false
   - name: fiscal_quarter
+    description: 'Fiscal quarter, 1 to 4.'
     type: integer
     required: false
   - name: fiscal_month
+    description: 'Fiscal month, 1 to 12.'
     type: integer
     required: false
   - name: fiscal_year_quarter
+    description: 'Fiscal year and quarter, e.g. FY2026-Q1.'
     type: string
     required: false
 

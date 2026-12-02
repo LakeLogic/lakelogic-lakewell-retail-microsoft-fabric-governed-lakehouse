@@ -11,9 +11,11 @@ info:
 model:
   fields:
   - name: delivery_note_no
+    description: 'The supplier''s delivery note number, as printed on the note.'
     type: string
     required: true
   - name: sku
+    description: 'The product''s stock-keeping unit.'
     type: string
     required: true
   - name: delivered_qty
@@ -21,15 +23,19 @@ model:
     required: false
     description: 'Measure candidate: sum of ''delivered_qty'' (needs confirmation).'
   - name: po_id
+    description: 'The purchase order the goods were ordered on.'
     type: string
     required: false
   - name: supplier_name
+    description: 'The supplier''s trading name.'
     type: string
     required: false
   - name: delivered_to
+    description: 'The store the goods were delivered to.'
     type: string
     required: false
   - name: delivery_date
+    description: 'The date printed on the delivery note.'
     type: date
     required: false
   - name: product_sk

@@ -14,6 +14,7 @@ model:
     type: string
     description: Unique identifier assigned to each supplier in the procurement system, used to track and reference supplier records across transactions.
   - name: supplier_name
+    description: 'The supplier''s trading name.'
     type: string
 
 source:

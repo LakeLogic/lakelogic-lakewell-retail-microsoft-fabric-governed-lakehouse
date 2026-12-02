@@ -11,9 +11,11 @@ info:
 model:
   fields:
   - name: activity_date
+    description: 'The calendar day the activity happened on; one row per day.'
     type: date
     required: true
   - name: total_received_qty
+    description: 'Total units the store counted in.'
     type: integer
     required: false
   - name: date_key

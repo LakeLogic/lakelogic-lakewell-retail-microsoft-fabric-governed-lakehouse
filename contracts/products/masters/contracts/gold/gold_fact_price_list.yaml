@@ -16,7 +16,7 @@ model:
     required: true
     description: Unique product code that identifies each item in the Masters catalogue,
       used to link pricing to the correct product across systems.
-  - name: effective_from
+  - name: price_effective_from
     type: date
     required: true
     description: The date from which this price becomes active, allowing the business
@@ -30,7 +30,7 @@ model:
     foreign_key:
       contract: gold_dim_product
       column: product_sk
-    description: Surrogate key of gold_dim_product, looked up as of effective_from;
+    description: Surrogate key of gold_dim_product, looked up as of price_effective_from;
       '-1' when the dimension does not know the row.
   - name: system
     type: string
@@ -41,17 +41,17 @@ dataset: gold_fact_price_list
 
 primary_key:
 - sku
-- effective_from
+- price_effective_from
 
 quality:
   dataset_rules:
   - unique:
       columns:
       - sku
-      - effective_from
-      name: sku_effective_from_unique
+      - price_effective_from
+      name: sku_price_effective_from_unique
       category: uniqueness
-      description: No two rows share the same sku, effective_from.
+      description: No two rows share the same sku, price_effective_from.
   - name: product_sk_unknown_member_rows
     sql: SELECT COUNT(*) FROM {dataset} WHERE product_sk = '-1'
     must_be_less_than: 1
@@ -65,7 +65,7 @@ transformations:
   sql: |-
     SELECT
       r.sku,
-      r.effective_from,
+      r.effective_from AS price_effective_from,
       r.price_baht AS listed_price_baht,
       COALESCE(d1.product_sk, '-1') AS product_sk
     FROM source r
