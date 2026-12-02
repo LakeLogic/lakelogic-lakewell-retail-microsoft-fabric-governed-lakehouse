@@ -38,9 +38,8 @@ table gold_dim_store
 		mode: directQuery
 		source =
 				let
-					Source = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
-					Catalog = Source{[Name = DatabricksCatalogPrefix & "_inventory", Kind = "Database"]}[Data],
-					// SQL, not Table.SelectRows: the boolean filter was folded as `is_current = 1`, which Databricks refuses.
-					Result = Value.NativeQuery(Catalog, "SELECT store_code, store_name, region, format, opened_date FROM gold.gold_dim_store WHERE is_current AND store_code <> 'Unknown'", null, [EnableFolding = true])
+					Catalog = Sql.Database(FabricSqlEndpoint, LakehousePrefix & "_inventory"),
+					// T-SQL on the Lakehouse SQL endpoint: Delta booleans arrive as bit.
+					Result = Value.NativeQuery(Catalog, "SELECT store_code, store_name, region, format, opened_date FROM gold.gold_dim_store WHERE is_current = 1 AND store_code <> 'Unknown'", null, [EnableFolding = true])
 				in
 					Result

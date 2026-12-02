@@ -58,9 +58,7 @@ table gold_fact_sales_reconciliation
 		mode: directQuery
 		source =
 				let
-					Source = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
-					Catalog = Source{[Name = DatabricksCatalogPrefix & "_sales", Kind = "Database"]}[Data],
-					Schema = Catalog{[Name = "gold", Kind = "Schema"]}[Data],
-					Table = Schema{[Name = "gold_fact_sales_reconciliation", Kind = "Table"]}[Data]
+					Catalog = Sql.Database(FabricSqlEndpoint, LakehousePrefix & "_sales"),
+					Table = Catalog{[Schema = "gold", Item = "gold_fact_sales_reconciliation"]}[Data]
 				in
 					Table

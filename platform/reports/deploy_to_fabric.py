@@ -4,12 +4,15 @@
         --databricks-host <host> --databricks-http-path /sql/1.0/warehouses/<id>
 
 - Reads every *.SemanticModel and *.Report folder here; the repo stays the source.
-- Fills the LAKELOGIC_DATABRICKS_HOST / _HTTP_PATH placeholders at deploy time; the files keep them.
+- The model reads the domain Lakehouses' gold tables through the workspace's SQL endpoint
+  (DirectQuery). The endpoint is looked up at deploy time and fills LAKELOGIC_FABRIC_SQL_ENDPOINT;
+  the files keep the placeholder. Each Lakehouse endpoint's metadata is refreshed first, so newly
+  written tables are visible to the model.
 - Creates each item, or updates its definition when one with the same display name exists.
 - Items go in the workspace's top-level "reports" folder, created if missing.
 - A report's byPath dataset reference is rewritten to point at the deployed model.
-- Signs in with the Azure CLI (`az login`). Holds no credentials: after the first deploy, add a
-  Databricks token in the semantic model's settings in Fabric (Data source credentials).
+- Signs in with the Azure CLI (`az login`). Holds no credentials: after the first deploy, sign in
+  once under the semantic model's settings in Fabric (Data source credentials, OAuth2).
 """
 import argparse
 import base64
@@ -101,14 +104,32 @@ def upsert(tok, ws, kind, name, parts, description, folder_id):
     return item["id"]
 
 
+def sql_endpoint(tok, ws, prefix):
+    """The workspace's SQL endpoint server, after refreshing every domain Lakehouse's metadata."""
+    status, _, res = call(tok, "GET", f"{API}/workspaces/{ws}/lakehouses")
+    lakehouses = [l for l in (res.get("value", []) if isinstance(res, dict) else [])
+                  if l["displayName"].startswith(prefix + "_")]
+    if not lakehouses:
+        sys.exit(f"no {prefix}_* Lakehouses in this workspace - run the data pipelines first.")
+    server = None
+    for lh in lakehouses:
+        props = (lh.get("properties") or {}).get("sqlEndpointProperties") or {}
+        server = server or props.get("connectionString")
+        if props.get("id"):
+            st, h, _ = call(tok, "POST", f"{API}/workspaces/{ws}/sqlEndpoints/{props['id']}/refreshMetadata", {})
+            wait(tok, st, h, f"refresh {lh['displayName']} SQL endpoint")
+    if not server:
+        sys.exit("the Lakehouses have no SQL endpoint yet - try again in a minute.")
+    return server
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--workspace-id", required=True)
-    ap.add_argument("--databricks-host", required=True)
-    ap.add_argument("--databricks-http-path", required=True)
+    ap.add_argument("--lakehouse-prefix", default="lakewell_retail")
     a = ap.parse_args()
     tok = token()
-    replace = {"LAKELOGIC_DATABRICKS_HOST": a.databricks_host, "LAKELOGIC_DATABRICKS_HTTP_PATH": a.databricks_http_path}
+    replace = {"LAKELOGIC_FABRIC_SQL_ENDPOINT": sql_endpoint(tok, a.workspace_id, a.lakehouse_prefix)}
     folder_id = reports_folder(tok, a.workspace_id)
     model_ids = {}
     for folder in sorted(HERE.glob("*.SemanticModel")):
