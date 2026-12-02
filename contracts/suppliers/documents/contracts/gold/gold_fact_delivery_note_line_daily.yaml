@@ -81,7 +81,7 @@ materialization:
     type: aggregate
 
 metrics:
-- name: Delivered qty
+- name: Daily Delivered Qty
   expression: SUM(delivered_qty)
   additivity: additive
 
