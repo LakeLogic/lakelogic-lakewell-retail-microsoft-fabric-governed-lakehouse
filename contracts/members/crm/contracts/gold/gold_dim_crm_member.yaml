@@ -50,6 +50,10 @@ model:
     required: false
     description: If this member record was identified as a duplicate and consolidated,
       this field holds the ID of the surviving master record it was merged into.
+    # The surviving member record: another row of this table.
+    foreign_key:
+      contract: gold_dim_crm_member
+      column: crm_member_id
   - name: effective_from
     type: timestamp
     required: false

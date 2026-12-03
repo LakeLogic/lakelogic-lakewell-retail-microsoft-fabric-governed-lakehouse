@@ -72,6 +72,10 @@ model:
     required: false
     description: If this member record was identified as a duplicate and consolidated,
       this field holds the ID of the surviving master record it was merged into.
+    # The surviving member record: another row of this table.
+    foreign_key:
+      contract: silver_crm_member
+      column: crm_member_id
 
 primary_key:
 - crm_member_id
