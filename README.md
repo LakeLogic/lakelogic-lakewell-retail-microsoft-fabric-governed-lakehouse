@@ -99,7 +99,7 @@ ST09 rises to 54.9% matched; unresolved store sales fall from à¸¿124,675.70 to à
 
 | Folder | What it holds |
 | --- | --- |
-| `contracts/` | 72 contracts, by domain and system: 62 exported from Lakehouse Studio, 10 written by hand for loyalty cards, member matching, member sales, the warehouse extract and the reconciliation |
+| `contracts/` | 75 contracts, by domain and system, exported from Lakehouse Studio; the ones for loyalty cards, member matching, member sales, the warehouse extract and the reconciliation were written by hand |
 | `platform/databricks/` | The Asset Bundle: jobs, notebooks and deploy scripts |
 | `platform/reports/` | The Power BI semantic model (`sm_lakewell_retail_member_sales.SemanticModel`, DirectQuery to the Databricks Gold tables) and report (`rpt_lakewell_retail_member_trading.Report`), in Fabric's git format, with `deploy_to_fabric.py` |
 | `scripts/synthetic/` | Contract-driven sample data for each Bronze table |
